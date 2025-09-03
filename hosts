@@ -1,0 +1,2 @@
+[all]
+vm ansible_host=193.40.157.25 ansible_port=1322 ansible_user=ubuntu

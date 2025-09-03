@@ -1,0 +1,6 @@
+---
+- name: Init VM
+  hosts: all
+  gather_facts: false
+  roles:
+    - init
