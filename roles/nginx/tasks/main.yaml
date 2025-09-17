@@ -1,0 +1,13 @@
+# roles/nginx/tasks/main.yaml
+
+- name: Install nginx package
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Ensure nginx is started and enabled
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: yes
+

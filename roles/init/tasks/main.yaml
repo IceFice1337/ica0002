@@ -1,2 +1,80 @@
-- name: Ansible ping module
-  ansible.builtin.ping: 
+# roles/init/tasks/main.yaml
+
+- name: Update APT cache
+  ansible.builtin.apt:
+    cache_valid_time: 86400
+    
+- name: Ensure user juri exists
+  ansible.builtin.user:
+    name: juri
+    shell: /bin/bash
+    create_home: yes
+    state: present
+
+- name: Ensure .ssh directory for juri
+  ansible.builtin.file:
+    path: /home/juri/.ssh
+    state: directory
+    owner: juri
+    group: juri
+    mode: '0700'
+
+- name: Fetch juri public keys from GitHub
+  ansible.builtin.uri:
+    url: https://github.com/hudolejev.keys
+    return_content: yes
+  register: juri_keys
+
+- name: Add juri SSH keys
+  ansible.builtin.authorized_key:
+    user: juri
+    key: "{{ item }}"
+    state: present
+  loop: "{{ juri_keys.content.splitlines() | reject('equalto', '') | list }}"
+  when: juri_keys.status == 200
+
+- name: Ensure authorized_keys permissions for juri
+  ansible.builtin.file:
+    path: /home/juri/.ssh/authorized_keys
+    owner: juri
+    group: juri
+    mode: '0600'
+  when: juri_keys.status == 200
+
+- name: Ensure user roman exists
+  ansible.builtin.user:
+    name: roman
+    shell: /bin/bash
+    create_home: yes
+    state: present
+
+- name: Ensure .ssh directory for roman
+  ansible.builtin.file:
+    path: /home/roman/.ssh
+    state: directory
+    owner: roman
+    group: roman
+    mode: '0700'
+
+- name: Fetch roman public keys from GitHub
+  ansible.builtin.uri:
+    url: https://github.com/romankuchin.keys
+    return_content: yes
+  register: roman_keys
+
+- name: Add roman SSH keys
+  ansible.builtin.authorized_key:
+    user: roman
+    key: "{{ item }}"
+    state: present
+  loop: "{{ roman_keys.content.splitlines() | reject('equalto', '') | list }}"
+  when: roman_keys.status == 200
+
+- name: Ensure authorized_keys permissions for roman
+  ansible.builtin.file:
+    path: /home/roman/.ssh/authorized_keys
+    owner: roman
+    group: roman
+    mode: '0600'
+  when: roman_keys.status == 200
+
