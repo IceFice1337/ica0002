@@ -1,13 +1,16 @@
-# roles/nginx/tasks/main.yaml
-
-- name: Install nginx package
-  ansible.builtin.apt:
-    name: nginx
-    state: present
+---
+- name: Deploy nginx site for AGAMA
+  ansible.builtin.copy:
+    src: default
+    dest: /etc/nginx/sites-enabled/default
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart nginx
 
 - name: Ensure nginx is started and enabled
   ansible.builtin.service:
     name: nginx
     state: started
-    enabled: yes
+    enabled: true
 

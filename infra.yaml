@@ -6,5 +6,7 @@
 - name: Web servers
   hosts: web_servers
   roles:
+    - agama
+    - uwsgi
     - nginx
 

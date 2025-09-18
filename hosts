@@ -1,4 +1,4 @@
-vm ansible_host=193.40.157.25 ansible_port=47322 ansible_user=ubuntu
+vm ansible_host=193.40.157.25 ansible_port=34922 ansible_user=ubuntu
 
 [web_servers]
 vm
