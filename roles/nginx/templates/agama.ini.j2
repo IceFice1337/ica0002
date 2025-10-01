@@ -1,0 +1,17 @@
+[uwsgi]
+chdir = /opt/agama
+module = agama:app
+plugins = python3
+
+# HTTP endpoint для nginx
+http-socket = 127.0.0.1:5000
+
+master = true
+processes = 2
+uid = agama
+vacuum = true
+die-on-term = true
+
+# Строка подключения к MySQL (используем PyMySQL)
+# Переменные ниже должны быть заданы в групповом vars или инвентори
+env = AGAMA_DATABASE_URI=mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ (hostvars[groups['db_servers'][0]].ansible_host | default(hostvars[groups['db_servers'][0]].inventory_hostname)) }}/{{ mysql_database }}?charset=utf8mb4

@@ -1,31 +1,51 @@
----
+# roles/uwsgi/tasks/main.yml
+
+- name: Guard — mysql_host must be internal, not public
+  ansible.builtin.assert:
+    that:
+      - mysql_host is defined
+      - mysql_host | length > 0
+      - "'193.40.157.25' not in mysql_host"
+      # Дополнительно проверим, что не явно публичный диапазон (примерная проверка)
+      - mysql_host is match('^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[0-1])\\.)|^127\\.0\\.0\\.1$')
+    fail_msg: >
+      mysql_host={{ mysql_host }} выглядит как публичный IP.
+      Ожидался внутренний адрес БД (например 192.168.x.x).
+      Проверь group_vars/all.yml и инвентори (internal_ip).
+
 - name: Install uWSGI and python plugin
   ansible.builtin.apt:
     name:
       - uwsgi
       - uwsgi-plugin-python3
     state: present
+    update_cache: true
+  become: true
 
 - name: Deploy uWSGI config for AGAMA
-  ansible.builtin.copy:
-    dest: /etc/uwsgi/apps-enabled/agama.ini
+  ansible.builtin.template:
+    src: agama.ini.j2
+    dest: /etc/uwsgi/apps-available/agama.ini
     owner: root
     group: root
-    mode: '0644'
-    content: |
-      [uwsgi]
-      chdir = /opt/agama
-      module = agama:app
-      env = AGAMA_DATABASE_URI=sqlite:////opt/agama/db.sqlite3
-      plugins = python3
-      socket = 127.0.0.1:5000
-      uid = agama
-      master = true
-      processes = 2
+    mode: "0644"
+    backup: true
   notify: Restart uWSGI
+  become: true
+
+- name: Ensure uWSGI app is enabled
+  ansible.builtin.file:
+    src: /etc/uwsgi/apps-available/agama.ini
+    dest: /etc/uwsgi/apps-enabled/agama.ini
+    state: link
+    force: true
+  notify: Restart uWSGI
+  become: true
 
 - name: Ensure uWSGI service is started and enabled
   ansible.builtin.service:
     name: uwsgi
     state: started
     enabled: true
+  become: true
+

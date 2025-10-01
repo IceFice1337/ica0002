@@ -1,0 +1,53 @@
+---
+# roles/mysql/tasks/main.yml
+
+# 1) Установка пакетов
+- name: Install MySQL server and Python driver
+  ansible.builtin.apt:
+    name:
+      - mysql-server
+      - python3-pymysql
+    state: present
+    update_cache: true
+  become: true
+
+# 2) Включить и запустить сервис (можно создать БД через unix‑socket и без bind-address)
+- name: Ensure MySQL is started and enabled
+  ansible.builtin.service:
+    name: mysql
+    state: started
+    enabled: true
+  become: true
+
+# 3) Настроить bind-address (чтобы веб-хост мог подключаться по сети)
+- name: Configure MySQL bind-address
+  ansible.builtin.copy:
+    dest: /etc/mysql/mysql.conf.d/override.cnf
+    content: |
+      [mysqld]
+      bind-address = 0.0.0.0
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart MySQL
+  become: true
+
+# 4) Создать БД приложения (через unix-socket, от root)
+- name: Ensure AGAMA database exists
+  community.mysql.mysql_db:
+    name: "{{ mysql_database }}"
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  become: true
+
+# 5) Создать пользователя с правами только на свою БД и доступом с любых хостов
+- name: MySQL user for AGAMA (remote, limited to its DB)   # Task 7
+  community.mysql.mysql_user:
+    name: "{{ mysql_user }}"
+    host: "%"
+    password: "{{ mysql_password }}"
+    priv: "{{ mysql_database }}.*:ALL"
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  become: true
+

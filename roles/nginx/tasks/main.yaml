@@ -1,16 +1,74 @@
 ---
-- name: Deploy nginx site for AGAMA
-  ansible.builtin.copy:
-    src: default
-    dest: /etc/nginx/sites-enabled/default
+# roles/nginx/tasks/main.yml
+
+# 1) Пакет nginx
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+  become: true
+
+# 2) Убедиться, что каталоги существуют (на всякий случай)
+- name: Ensure Nginx site directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
     owner: root
     group: root
-    mode: '0644'
-  notify: Restart nginx
+    mode: "0755"
+  loop:
+    - /etc/nginx/sites-available
+    - /etc/nginx/sites-enabled
+  become: true
 
+# 3) Залить конфиг сайта в sites-available
+- name: Deploy nginx site for AGAMA
+  ansible.builtin.template:
+    src: agama.conf.j2
+    dest: /etc/nginx/sites-available/agama
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+  become: true
+
+# 4) Отключить дефолтный сайт, если есть
+- name: Disable default site if present (symlink)
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  become: true
+
+- name: Remove default site file if present
+  ansible.builtin.file:
+    path: /etc/nginx/sites-available/default
+    state: absent
+  become: true
+
+# 5) Включить наш сайт (symlink)
+- name: Enable site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/agama
+    dest: /etc/nginx/sites-enabled/agama
+    state: link
+    force: true
+  notify: Reload nginx
+  become: true
+
+# 6) Проверка конфигурации (не меняет state, для наглядности в логах)
+- name: Validate nginx configuration
+  ansible.builtin.command: nginx -t
+  register: nginx_test
+  changed_when: false
+  failed_when: nginx_test.rc != 0
+  become: true
+
+# 7) Запустить и включить сервис
 - name: Ensure nginx is started and enabled
   ansible.builtin.service:
     name: nginx
     state: started
     enabled: true
+  become: true
 

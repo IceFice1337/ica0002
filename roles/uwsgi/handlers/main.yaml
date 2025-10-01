@@ -1,4 +1,5 @@
----
+# roles/uwsgi/handlers/main.yml
+
 - name: Restart uWSGI
   ansible.builtin.service:
     name: uwsgi
