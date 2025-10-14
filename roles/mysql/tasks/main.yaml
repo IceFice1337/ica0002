@@ -8,7 +8,8 @@
       - mysql-server
       - python3-pymysql
     state: present
-    update_cache: true
+    update_cache: yes
+    cache_valid_time: 3600
   become: true
 
 # 2) Включить и запустить сервис (можно создать БД через unix‑socket и без bind-address)

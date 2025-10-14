@@ -1,0 +1,15 @@
+options {
+    directory "/var/cache/bind";
+
+    recursion yes;
+    allow-query { {{ dns_allow | join("; ") }}; };
+
+    forwarders {
+    {% for fwd in dns_forwarders %}
+        {{ fwd }};
+    {% endfor %}
+    };
+
+    dnssec-validation auto;
+    listen-on { any; };
+};

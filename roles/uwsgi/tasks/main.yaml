@@ -1,17 +1,136 @@
-# roles/uwsgi/tasks/main.yml
+# roles/uwsgi/tasks/main.yaml
 
-- name: Guard — mysql_host must be internal, not public
+- name: Guard — mysql_host must be defined and not public
+  vars:
+    _ip_re: '^\d{1,3}(\.\d{1,3}){3}$'
+    _priv_re: '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)|^127\.0\.0.1$'
+  block:
+    - name: Ensure mysql_host is defined and non-empty
+      ansible.builtin.assert:
+        that:
+          - mysql_host is defined
+          - mysql_host | length > 0
+          - "'193.40.157.25' not in mysql_host"
+        fail_msg: "mysql_host не задан или содержит запрещённый публичный IP."
+
+    - name: Detect if mysql_host is an IPv4 literal
+      ansible.builtin.set_fact:
+        mysql_host_is_ip: "{{ (mysql_host is match(_ip_re)) | bool }}"
+
+    - name: Assert — IP literal must be private
+      ansible.builtin.assert:
+        that:
+          - mysql_host is match(_priv_re)
+        fail_msg: "mysql_host={{ mysql_host }} — публичный IP. Нужен внутренний."
+      when: mysql_host_is_ip
+
+    - name: Try resolve mysql_host via NSS
+      ansible.builtin.getent:
+        database: hosts
+        key: "{{ mysql_host }}"
+      register: mysql_host_try
+      failed_when: false
+      when: not mysql_host_is_ip
+
+    - name: Derive DB internal IP from inventory (fallback)
+      ansible.builtin.set_fact:
+        mysql_db_ip: >-
+          {{ (
+               (
+                 hostvars[groups['db_servers'][0]].internal_ip
+               )
+               | default(
+                   hostvars[groups['db_servers'][0]].ansible_default_ipv4.address
+                   | default('', true),
+                 true)
+               | default('', true)
+             ) }}
+      when:
+        - not mysql_host_is_ip
+        - mysql_host_try is defined
+        - (mysql_host_try.ansible_facts is not defined
+           or mysql_host_try.ansible_facts.getent_hosts is not defined
+           or (mysql_host not in mysql_host_try.ansible_facts.getent_hosts and
+               mysql_host_try.ansible_facts.getent_hosts | length == 0))
+
+    - name: Temporary map FQDN to DB internal IP in /etc/hosts (until DNS is ready)
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        create: true
+        line: "{{ mysql_db_ip }} {{ mysql_host }}"
+        state: present
+      become: true
+      when:
+        - not mysql_host_is_ip
+        - mysql_db_ip is defined
+        - mysql_db_ip | length > 0
+
+    - name: Resolve mysql_host (final)
+      ansible.builtin.getent:
+        database: hosts
+        key: "{{ mysql_host }}"
+      register: mysql_host_final
+      failed_when: false
+      when: not mysql_host_is_ip
+
+    - name: DEBUG — show mysql_host_try and mysql_host_final
+      ansible.builtin.debug:
+        msg:
+          - "mysql_host_try: {{ mysql_host_try | default('undef') }}"
+          - "mysql_host_final: {{ mysql_host_final | default('undef') }}"
+      when: not mysql_host_is_ip
+
+- name: Build candidate IPs list (robust for keys-as-IPs and keys-as-FQDNs)
+  ansible.builtin.set_fact:
+    _gh: "{{ (mysql_host_final | default({})).ansible_facts.getent_hosts | default({}) }}"
+    _candidate_ips: >-
+      {{ (
+           (
+             (_gh.get(mysql_host, []) | default([]) | list)
+             | select('match', _ip_re)
+             | list
+           )
+           +
+           (
+             (
+               _gh.values() | default([])
+               | map('default', [])
+               | map('list')
+               | sum(start=[])
+             )
+             | select('match', _ip_re)
+             | list
+           )
+         ) | unique }}
+  when:
+    - not mysql_host_is_ip
+    - mysql_host_final is defined
+
+- name: DEBUG — show candidate IPs
+  ansible.builtin.debug:
+    var: _candidate_ips
+  when: not mysql_host_is_ip
+
+- name: Pick first private IP from candidates or fallback to mysql_db_ip or empty
+  ansible.builtin.set_fact:
+    mysql_resolved_ip: >-
+      {{ (
+           (_candidate_ips | select('match', _priv_re) | list | first)
+           if ( _candidate_ips is defined and (_candidate_ips | length > 0) and ((_candidate_ips | select('match', _priv_re) | list) | length > 0) )
+           else (
+             (mysql_db_ip if (mysql_db_ip is defined and mysql_db_ip | length > 0) else '')
+           )
+         ) }}
+  when: not mysql_host_is_ip
+
+- name: Assert — FQDN resolves to a private IP
   ansible.builtin.assert:
     that:
-      - mysql_host is defined
-      - mysql_host | length > 0
-      - "'193.40.157.25' not in mysql_host"
-      # Дополнительно проверим, что не явно публичный диапазон (примерная проверка)
-      - mysql_host is match('^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[0-1])\\.)|^127\\.0\\.0\\.1$')
+      - mysql_resolved_ip is match(_priv_re)
     fail_msg: >
-      mysql_host={{ mysql_host }} выглядит как публичный IP.
-      Ожидался внутренний адрес БД (например 192.168.x.x).
-      Проверь group_vars/all.yml и инвентори (internal_ip).
+      {{ mysql_host }} не резолвится во внутренний адрес (RFC1918).
+      Проверь DNS/зону, /etc/hosts и resolv.conf; либо укажи mysql_host как внутренний IP.
+  when: not mysql_host_is_ip
 
 - name: Install uWSGI and python plugin
   ansible.builtin.apt:

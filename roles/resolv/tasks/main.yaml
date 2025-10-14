@@ -1,0 +1,21 @@
+---
+- name: Stop and disable systemd-resolved (Ubuntu/Debian)
+  ansible.builtin.service:
+    name: systemd-resolved
+    state: stopped
+    enabled: false
+  become: true
+  ignore_errors: true  # на некоторых образах может не быть этого сервиса
+
+- name: Remove resolv.conf symlink if present
+  ansible.builtin.file:
+    path: /etc/resolv.conf
+    state: absent
+  become: true
+
+- name: Deploy resolv.conf with our DNS and search domain
+  ansible.builtin.template:
+    src: resolv.conf.j2
+    dest: /etc/resolv.conf
+    mode: "0644"
+  become: true

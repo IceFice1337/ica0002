@@ -1,21 +1,30 @@
-# group_vars/all.yml
+# group_vars/all.yaml
 
-# Хост БД — первый из группы db_servers (убедись, что группа есть в инвентори)
-db_host: "{{ groups['db_servers'][0] }}"
+# --- Стартап/домен
+startup_name: "icefice"
+startup_domain: "icefice.ttu"
 
-# Если в hostvars БД есть internal_ip — используем его; иначе — fallback на явный IP
-# ВНИМАНИЕ: нижняя строка mysql_host_fallback — это твой текущий внутренний IP БД.
-mysql_host_fallback: "192.168.42.218"
+# --- Имена хостов из inventory
+web_vm: "IceFice1337-1"
+db_vm:  "IceFice1337-2"
+dns_vm: "IceFice1337-2"
 
-mysql_host: >-
-  {{
-    (hostvars[db_host].internal_ip
-      | default(hostvars[db_host].private_ip
-      | default(hostvars[db_host].ansible_host
-      | default(mysql_host_fallback))))
-  }}
+# --- Для Bind9 (ACL + forwarders)
+dns_allow:
+  - 127.0.0.0/8
+  - 192.168.42.0/23
 
-# Параметры БД/приложения
+dns_forwarders:
+  - "1.1.1.1"
+  - "8.8.8.8"
+  - "9.9.9.9"
+
+# --- Мастер‑зона
+dns_zone_file: "db.{{ startup_domain }}"
+dns_zone_path: "/var/cache/bind/db.{{ startup_domain }}"
+
+# --- AGAMA/MySQL: используем DNS-имя, а не IP (Task 7)
+mysql_host: "{{ db_vm }}.{{ startup_domain }}"    # -> IceFice1337-2.icefice.ttu
 mysql_database: "agama"
 mysql_user: "agama"
 

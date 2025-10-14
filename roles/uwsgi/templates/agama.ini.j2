@@ -1,20 +1,19 @@
 [uwsgi]
-chdir = /opt/agama
-module = agama:app
-plugins = python3
-
-# HTTP endpoint для nginx (proxy_pass http://127.0.0.1:5000)
-http-socket = 127.0.0.1:5000
-
+chdir = /srv/agama/current
+module = wsgi:app
 master = true
-processes = 2
-uid = agama
+processes = 4
+socket = /run/uwsgi/agama.sock
+chmod-socket = 660
 vacuum = true
 die-on-term = true
 
-# Строки подключения к MySQL (важно: +pymysql)
-# Используем только заранее вычисленный mysql_host (internal IP)
-env = AGAMA_DATABASE_URI=mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ mysql_host }}/{{ mysql_database }}?charset=utf8mb4
-env = SQLALCHEMY_DATABASE_URI=mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ mysql_host }}/{{ mysql_database }}?charset=utf8mb4
-env = DATABASE_URL=mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ mysql_host }}/{{ mysql_database }}?charset=utf8mb4
+# ВАЖНО: пробрасываем параметры БД как env
+env = AGAMA_DB_HOST={{ mysql_host }}
+env = AGAMA_DB_NAME={{ mysql_database }}
+env = AGAMA_DB_USER={{ mysql_user }}
+env = AGAMA_DB_PASSWORD={{ mysql_password }}
+
+# (опционально) если нужен порт:
+env = AGAMA_DB_PORT=3306
 
