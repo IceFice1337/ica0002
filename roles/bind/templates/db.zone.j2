@@ -1,0 +1,23 @@
+; roles/bind/templates/db.zone.j2
+$TTL 3600
+@   IN  SOA ns1.{{ startup_domain }}. hostmaster.{{ startup_domain }}. (
+        {{ '%Y%m%d%H' | strftime(ansible_date_time.epoch | int) }} ; serial
+        3600       ; refresh
+        900        ; retry
+        1209600    ; expire
+        300 )      ; minimum
+
+; NS
+@       IN  NS   ns1.{{ startup_domain }}.
+
+; DNS server
+ns1     IN  A    {{ hostvars[dns_vm]['internal_ip'] }}
+
+; App servers
+{{ web_vm | lower }}    IN  A    {{ hostvars[web_vm]['internal_ip'] }}
+{{ db_vm  | lower }}    IN  A    {{ hostvars[db_vm ]['internal_ip'] }}
+
+; Optional pretty names
+web     IN  CNAME {{ web_vm | lower }}.{{ startup_domain }}.
+db      IN  CNAME {{ db_vm  | lower }}.{{ startup_domain }}.
+

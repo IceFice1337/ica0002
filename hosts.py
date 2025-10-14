@@ -17,9 +17,16 @@ KNOWN_HOSTS = Path.home() / ".ssh" / "known_hosts"
 
 # Запасные значения, если страница недоступна (можешь обновить под себя)
 FALLBACK = {
-    "IceFice1337-1": {"ssh_port": 5822,  "internal_ip": None, "http_port": 5880},
-    "IceFice1337-2": {"ssh_port": 21822, "internal_ip": None, "http_port": 21880},
+    "IceFice1337-1": {"ssh_port": 29922, "internal_ip": "192.168.43.43",  "http_port": 29980},
+    "IceFice1337-2": {"ssh_port": 50322, "internal_ip": "192.168.43.247", "http_port": None},
 }
+
+# Регэксп для приватного IP RFC1918
+PRIVATE_IP_RE = re.compile(
+    r"\b(?:10\.(?:\d{1,3}\.){2}\d{1,3}"
+    r"|192\.168\.(?:\d{1,3}\.)\d{1,3}"
+    r"|172\.(?:1[6-9]|2\d|3[0-1])\.(?:\d{1,3}\.)\d{1,3})\b"
+)
 
 def _run(cmd, timeout=10):
     return subprocess.run(
@@ -42,7 +49,7 @@ def ensure_known_host(ip: str, port: int):
 
     # Подтягиваем ключ узла
     try:
-        scan = _run(["ssh-keyscan", "-p", str(port), "-H", ip], timeout=5)
+        scan = _run(["ssh-keyscan", "-p", str(port), "-H", ip], timeout=6)
     except Exception:
         return
 
@@ -78,30 +85,18 @@ def fetch_student_html():
         return ""
 
 def parse_student_page(html: str):
-    """
-    Возвращает словарь:
-      {
-        "IceFice1337-1": {"ssh_port": int, "internal_ip": "A.B.C.D"|None, "http_port": int|None},
-        "IceFice1337-2": {...}
-      }
-    Парсинг заточен под таблицу вида:
-      Name | Internal IP | Public SSH (ubuntu@193.40.157.25 port NNNN) | Public URL (http://193.40.157.25:PPPP)
-    """
-    data = {k: v.copy() for k, v in FALLBACK.items()}
-    if not html:
-        return data
+    return {k: v.copy() for k, v in FALLBACK.items()}
 
-    # Универсальный парсер для строки конкретной ВМ
     def extract_row(vm_name: str):
-        # Вырежем фрагмент строки таблицы, где встречается имя ВМ
-        mrow = re.search(rf"{re.escape(vm_name)}.*?</tr>", html, re.S | re.I)
+        # Находим ближайший <tr> ... </tr> содержащий имя ВМ (нежадно)
+        mrow = re.search(rf"<tr[^>]*>.*?{re.escape(vm_name)}.*?</tr>", html, re.S | re.I)
         if not mrow:
             return None
         row = mrow.group(0)
 
-        # Internal IP
-        mip = re.search(r"(\d{1,3}(?:\.\d{1,3}){3})", row)
-        internal_ip = mip.group(1) if mip else None
+        # Internal IP (только приватные диапазоны)
+        mip = PRIVATE_IP_RE.search(row)
+        internal_ip = mip.group(0) if mip else None
 
         # Public SSH порт
         mssh = re.search(rf"ubuntu@{re.escape(TARGET_HOST)}\s*port\s*(\d+)", row, re.I)
@@ -116,7 +111,6 @@ def parse_student_page(html: str):
     for name in ("IceFice1337-1", "IceFice1337-2"):
         res = extract_row(name)
         if res:
-            # применяем только найденные значения; остальное оставляем из FALLBACK
             for k, v in res.items():
                 if v:
                     data[name][k] = v
@@ -128,30 +122,33 @@ def build_inventory():
     parsed = parse_student_page(html)
 
     # Обновим known_hosts по актуальным портам
-    for name, vals in parsed.items():
+    for vals in parsed.values():
         if vals.get("ssh_port"):
             ensure_known_host(TARGET_HOST, vals["ssh_port"])
 
-    # Соберём hostvars
+    # Hostvars
     hosts = {}
     for name in ("IceFice1337-1", "IceFice1337-2"):
         vals = parsed[name]
-        hosts[name] = {
+        hv = {
             "ansible_host": TARGET_HOST,
             "ansible_port": vals["ssh_port"],
             "ansible_user": "ubuntu",
             "ansible_python_interpreter": "/usr/bin/python3",
         }
         if vals.get("internal_ip"):
-            hosts[name]["internal_ip"] = vals["internal_ip"]
+            hv["internal_ip"] = vals["internal_ip"]
         if vals.get("http_port"):
-            hosts[name]["public_http_port"] = vals["http_port"]
+            hv["public_http_port"] = vals["http_port"]
+        hosts[name] = hv
 
+    # Группы: добавили dns_server с IceFice1337-2
     inventory = {
         "_meta": {"hostvars": hosts},
-        "all": {"children": ["web_servers", "db_servers"]},
+        "all": {"children": ["web_servers", "db_servers", "dns_server"]},
         "web_servers": {"hosts": ["IceFice1337-1"]},
         "db_servers": {"hosts": ["IceFice1337-2"]},
+        "dns_server": {"hosts": ["IceFice1337-2"]},
     }
     return inventory
 

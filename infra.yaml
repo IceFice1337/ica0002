@@ -8,6 +8,16 @@
   roles:
     - mysql
 
+- name: DNS server
+  hosts: dns_server
+  roles:
+    - { role: bind, tags: ['bind'] }
+
+- name: DNS client settings on all VMs
+  hosts: all
+  roles:
+    - resolv
+
 - name: Web servers
   hosts: web_servers
   roles:

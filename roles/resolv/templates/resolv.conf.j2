@@ -1,4 +1,5 @@
 # Managed by Ansible
-nameserver {{ hostvars[dns_vm]['ansible_default_ipv4']['address'] }}
-search {{ startup_domain }}
+nameserver {{ dns_server_ip }}
+search {{ dns_search_domain }}
 options timeout:2 attempts:2 rotate
+

@@ -1,15 +1,28 @@
+# roles/bind/templates/named.conf.options.j2
 options {
-    directory "/var/cache/bind";
+  directory "/var/cache/bind";
+  recursion yes;
 
-    recursion yes;
-    allow-query { {{ dns_allow | join("; ") }}; };
+  allow-query {
+  {% for net in dns_allow %}
+      {{ net }};
+  {% endfor %}
+  };
 
-    forwarders {
-    {% for fwd in dns_forwarders %}
-        {{ fwd }};
-    {% endfor %}
-    };
+  allow-recursion {
+  {% for net in dns_allow %}
+      {{ net }};
+  {% endfor %}
+  };
 
-    dnssec-validation auto;
-    listen-on { any; };
+  forwarders {
+  {% for ip in dns_forwarders %}
+      {{ ip }};
+  {% endfor %}
+  };
+
+  dnssec-validation auto;
+  listen-on { any; };
+  listen-on-v6 { any; };
 };
+

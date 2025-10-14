@@ -1,5 +1,9 @@
-vm ansible_host=193.40.157.25 ansible_port=34922 ansible_user=ubuntu
+[db_servers]
+IceFice1337-2
 
 [web_servers]
-vm
+IceFice1337-1
+
+[dns_server]
+IceFice1337-2
 
