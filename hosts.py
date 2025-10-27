@@ -17,7 +17,7 @@ KNOWN_HOSTS = Path.home() / ".ssh" / "known_hosts"
 
 # Запасные значения, если страница недоступна (можешь обновить под себя)
 FALLBACK = {
-    "IceFice1337-1": {"ssh_port": 29922, "internal_ip": "192.168.43.43",  "http_port": 29980},
+    "IceFice1337-1": {"ssh_port": 29923, "internal_ip": "192.168.43.43",  "http_port": 29980},
     "IceFice1337-2": {"ssh_port": 50322, "internal_ip": "192.168.43.247", "http_port": None},
 }
 
