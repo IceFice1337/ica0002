@@ -1,41 +1,45 @@
-# group_vars/all.yaml
-
 # --- Домен стартапа
 startup_name: "icefice"
 startup_domain: "icefice.ttu"
 
-# --- Имена хостов из inventory (группы db_servers/web_servers должны содержать эти хосты)
+# --- Имена хостов (должны совпадать с dynamic inventory)
 web_vm: "IceFice1337-1"
 db_vm:  "IceFice1337-2"
-dns_vm: "IceFice1337-2"   # DNS поднимаем на VM-2
+dns_vm: "IceFice1337-2"     # DNS на VM-2
+prom_vm: "IceFice1337-2"    # Prometheus на VM-2
 
-# --- ACL + forwarders (Task 3–4)
+# --- ACL + forwarders (Lab 5)
+# Важно: именно /23, чтобы охватить 192.168.42.0/23 (и .42.x, и .43.x)
 dns_allow:
   - "127.0.0.0/8"
-  - "192.168.43.0/24"
+  - "192.168.42.0/23"
 
 dns_forwarders:
   - "1.1.1.1"
   - "8.8.8.8"
   - "9.9.9.9"
 
-# --- Пути файла зоны (Task 5)
+# --- Зона BIND
 dns_zone_file: "db.{{ startup_domain }}"
 dns_zone_path: "/var/cache/bind/{{ dns_zone_file }}"
 
-# --- Реквизиты MySQL/AGAMA (Task 7)
-mysql_host: "{{ db_vm }}.{{ startup_domain }}"    # -> IceFice1337-2.icefice.ttu
-mysql_database: "agama"
-mysql_user: "agama"
-
-mysql_password: !vault |
-          $ANSIBLE_VAULT;1.1;AES256
-          32303733326135663562336133353364356132393564383065306634653034316166303263353161
-          6363313861393438393231663331376664653261356330380a643036363362336131363464346564
-          33346532653632393333333335343833613138373663623861623566316138646431313165376562
-          6135346661363130630a353030373463303434356430396562666138343237336136393262346332
-          35313161366139363263323064653366363463653262356235356538323034623562
-          
-# --- Для resolv.conf 
+# --- Резолвинг для всех ВМ
+# Берём IP DNS-сервера из hostvars dns_vm (dynamic inventory обязан задать internal_ip)
 dns_server_ip: "{{ hostvars[dns_vm]['internal_ip'] | default(hostvars[dns_vm]['ansible_default_ipv4']['address']) }}"
 dns_search_domain: "{{ startup_domain }}"
+dns_fallbacks:
+  - "1.1.1.1"
+  - "8.8.8.8"
+
+# --- Реквизиты MySQL/AGAMA (Task 7)
+mysql_host: "{{ db_vm }}.{{ startup_domain }}"    # FQDN -> IceFice1337-2.icefice.ttu
+mysql_database: "agama"
+mysql_user: "agama"
+mysql_password: !vault |
+  $ANSIBLE_VAULT;1.1;AES256
+  32303733326135663562336133353364356132393564383065306634653034316166303263353161
+  6363313861393438393231663331376664653261356330380a643036363362336131363464346564
+  33346532653632393333333335343833613138373663623861623566316138646431313165376562
+  6135346661363130630a353030373463303434356430396562666138343237336136393262346332
+  35313161366139363263323064653366363463653262356235356538323034623562
+
