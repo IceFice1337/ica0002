@@ -1,6 +1,6 @@
-- name: Restart uWSGI
-  become: true
-  ansible.builtin.service:
-    name: "{{ uwsgi_unit | default(_uwsgi_unit.stdout | default('uwsgi-emperor')) }}"
+- name: restart uwsgi
+  service:
+    name: uwsgi
     state: restarted
+  become: yes
 

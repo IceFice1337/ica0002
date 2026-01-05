@@ -1,37 +1,16 @@
 [uwsgi]
-; директория приложения
-chdir = /srv/agama/current
+chdir = /opt/agama
+module = agama:app
 
-; точка входа (wsgi.py с объектом app)
-module = wsgi:app
+uid = agama
+gid = adm
 
-; важно для Debian/Ubuntu
+env = AGAMA_DATABASE_URI=mysql+pymysql://{{mysql_user}}:{{mysql_password}}@{{mysql_host}}/{{mysql_database}}
+
+socket = 127.0.0.1:5000
+
 plugins = python3
-master = true
-processes = 4
-threads = 2
-lazy-apps = true
-enable-threads = true
-single-interpreter = true
 
-; сокет для nginx
-socket = /run/uwsgi/agama.sock
-chmod-socket = 660
-uid = www-data
-gid = www-data
-vacuum = true
-
-; корректное завершение под init/systemd
-die-on-term = true
-
-; логи
-logto = /var/log/uwsgi/agama.log
-logdate = true
-
-; переменные окружения БД (берём только из group_vars/host_vars)
-env = AGAMA_DB_HOST={{ mysql_host }}
-env = AGAMA_DB_NAME={{ mysql_database | default('agama') }}
-env = AGAMA_DB_USER={{ mysql_user | default('agama') }}
-env = AGAMA_DB_PASSWORD={{ mysql_password | default('') }}
-env = AGAMA_DB_PORT={{ mysql_port | default(3306) }}
-
+logto = /var/log/uwsgi/app/agama.log
+logfile-chown = root:adm
+logfile-chmod = 640

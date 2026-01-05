@@ -2,32 +2,24 @@
 - name: Ensure system user 'agama' exists
   ansible.builtin.user:
     name: agama
-    system: true
-    shell: /usr/sbin/nologin
-    create_home: false
-
-- name: Install AGAMA OS dependencies
-  apt:
-    name:
-      - python3-flask-sqlalchemy
-      - python3-pymysql
     state: present
-    update_cache: true
-  become: true
 
-- name: Ensure /opt/agama directory exists and owned by agama
-  ansible.builtin.file:
+- name: Create directory /opt/agama owned by user agama
+  file:
     path: /opt/agama
+    owner: agama
     state: directory
-    owner: agama
-    group: agama
-    mode: '0755'
+    mode: 0700
 
-- name: Download agama.py into /opt/agama
+- name: Install python3-flask-sqlalchemy
+  apt:
+    name: 
+      - python3-flask-sqlalchemy
+      - python3-pymysql 
+    state: present
+
+- name: Download file agama.py
   ansible.builtin.get_url:
-    url: https://raw.githubusercontent.com/hudolejev/agama/master/agama.py
+    url: https://raw.githubusercontent.com/hudolejev/agama/main/agama.py
     dest: /opt/agama/agama.py
-    owner: agama
-    group: agama
-    mode: '0755'
 

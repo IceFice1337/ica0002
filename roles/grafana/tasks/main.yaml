@@ -1,0 +1,35 @@
+- name: Install Grafana
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    update_cache: true
+  become: true
+
+- name: Enable Grafana
+  ansible.builtin.service:
+    name: grafana-server
+    state: started
+    enabled: true
+  become: true
+
+- name: Provision datasource
+  ansible.builtin.copy:
+    src: datasources.yml
+    dest: /etc/grafana/provisioning/datasources/datasources.yml
+  notify: Restart Grafana
+  become: true
+
+- name: Provision dashboards
+  ansible.builtin.copy:
+    src: dashboards.yml
+    dest: /etc/grafana/provisioning/dashboards/dashboards.yml
+  notify: Restart Grafana
+  become: true
+
+- name: Copy dashboard
+  ansible.builtin.copy:
+    src: main-dashboard.json
+    dest: /var/lib/grafana/dashboards/main.json
+  notify: Restart Grafana
+  become: true
+

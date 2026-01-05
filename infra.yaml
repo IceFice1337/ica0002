@@ -6,68 +6,40 @@
   roles:
     - init
 
-# Очистка: гарантия, что bind9 отсутствует на всех, кроме [dns_server]
-- name: Remove DNS server from non-dns nodes
-  hosts: all:!dns_server
-  become: true
-  tags: [bind_cleanup]
-  tasks:
-    - name: Stop and disable bind9 service if present
-      ansible.builtin.service:
-        name: bind9
-        state: stopped
-        enabled: false
-      ignore_errors: true
-
-    - name: Uninstall bind9 packages if present
-      ansible.builtin.apt:
-        name:
-          - bind9
-          - bind9-utils
-          - bind9-dnsutils
-        state: absent
-        purge: true
-        autoremove: true
-        update_cache: true
-
-    - name: Ensure no one listens on 53 (best-effort check)
-      ansible.builtin.shell: "ss -lunpt | grep -E ':53\\b' || true"
-      register: _ports53
-      changed_when: false
-
-    - name: Fail if still something listens on 53 on non-dns host
-      ansible.builtin.assert:
-        that:
-          - _ports53.stdout == ""
-        fail_msg: "На {{ inventory_hostname }} кто-то слушает порт 53. Проверьте конфиги/сервисы."
-
-# DNS сервер — применяется только к группе [dns_server] (VM-2)
+# DNS сервер — VM-2
 - name: DNS server
   hosts: dns_server
   become: true
   roles:
-    - { role: bind, tags: ['bind'] }
+    - bind
 
-# Клиентские DNS-настройки (указываем nameserver = IP VM-2)
+# DNS на всех
 - name: DNS client settings on all VMs
   hosts: all
   become: true
   roles:
     - resolv
 
-# База данных
+# MySQL
 - name: Database servers
   hosts: db_servers
   become: true
   roles:
     - mysql
 
-# Веб-серверы
+# Web
 - name: Web servers
   hosts: web_servers
   become: true
   roles:
-    - uwsgi
     - agama
+    - uwsgi
+    - nginx
+
+- name: Prometheus server
+  hosts: prometheus
+  become: true
+  roles:
+    - prometheus
     - nginx
 

@@ -1,0 +1,4 @@
+zone "{{ startup_domain }}" {
+    type primary;
+    file "/var/cache/bind/db.{{ startup_domain }}";
+};

@@ -1,5 +1,3 @@
-# Managed by Ansible
-nameserver {{ dns_server_ip }}
-search {{ dns_search_domain }}
-options timeout:2 attempts:2 rotate
+nameserver {{ hostvars['IceFice1337-2']['ansible_default_ipv4']['address'] }}
+search {{ startup_domain }}
 

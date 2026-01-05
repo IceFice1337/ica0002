@@ -5,20 +5,11 @@
     state: stopped
     enabled: false
   become: true
-  ignore_errors: true
-
-- name: Remove resolv.conf symlink if present
-  ansible.builtin.file:
-    path: /etc/resolv.conf
-    state: absent
-  become: true
 
 - name: Deploy resolv.conf with our DNS and search domain
   ansible.builtin.template:
     src: resolv.conf.j2
     dest: /etc/resolv.conf
-    owner: root
-    group: root
     mode: "0644"
   become: true
 

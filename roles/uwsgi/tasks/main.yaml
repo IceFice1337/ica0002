@@ -1,134 +1,25 @@
-# roles/uwsgi/tasks/main.yml
-- name: uWSGI setup
-  tags: [uwsgi]
-  block:
+- name: Install uwsgi packages
+  apt:
+    pkg:
+    - uwsgi
+    - uwsgi-plugin-python3
+    - python3-pymysql
 
-    # --- Минимальная валидация переменных БД (оставь как есть, если уже было)
-    - name: Ensure mysql_host is defined and non-empty
-      ansible.builtin.assert:
-        that:
-          - mysql_host is defined
-          - (mysql_host | string | length) > 0
-        fail_msg: "mysql_host variable must be defined and non-empty"
+- name: Copy the uwsgi config file
+  template:
+    src: ../templates/agama.ini.j2
+    dest: /etc/uwsgi/apps-enabled/agama.ini
+  notify: restart uwsgi
 
-    # --- Пакеты: emperor + плагин python3
-    - name: Install uWSGI packages (emperor)
-      become: true
-      ansible.builtin.apt:
-        name:
-          - uwsgi
-          - uwsgi-core
-          - uwsgi-emperor
-          - uwsgi-plugin-python3
-        state: present
-        update_cache: true
-
-    # --- Каталоги
-    - name: Ensure uWSGI directories exist
-      become: true
-      ansible.builtin.file:
-        path: "{{ item.path }}"
-        state: directory
-        owner: "{{ item.owner | default('root') }}"
-        group: "{{ item.group | default('root') }}"
-        mode:  "{{ item.mode  | default('0755') }}"
-      loop:
-        - { path: "/etc/uwsgi" }
-        - { path: "/etc/uwsgi/apps-available" }
-        - { path: "/etc/uwsgi/apps-enabled"  }
-        - { path: "/etc/uwsgi-emperor" }   # ключевой каталог для emperor.ini
-        - { path: "/run/uwsgi", owner: "www-data", group: "www-data" }
-        - { path: "/var/log/uwsgi", owner: "www-data", group: "www-data" }
-
-    # --- На всякий: убрать старый путь emperor.ini, если был
-    - name: Remove legacy /etc/uwsgi/emperor.ini if present
-      become: true
-      ansible.builtin.file:
-        path: /etc/uwsgi/emperor.ini
-        state: absent
-
-    # --- Конфиг emperor
-    - name: Deploy /etc/uwsgi-emperor/emperor.ini
-      become: true
-      ansible.builtin.copy:
-        dest: /etc/uwsgi-emperor/emperor.ini
-        owner: root
-        group: root
-        mode: "0644"
-        content: |
-          [uwsgi]
-          emperor = /etc/uwsgi/apps-enabled
-          uid = www-data
-          gid = www-data
-          strict = true
-          lazy-apps = true
-          vacuum = true
-          die-on-term = true
-          logto = /var/log/uwsgi/emperor.log
-          logdate = true
-      notify: Restart uWSGI
-
-    # --- Vassal AGAMA
-    - name: Deploy uWSGI config for AGAMA
-      become: true
-      ansible.builtin.template:
-        src: agama.ini.j2
-        dest: /etc/uwsgi/apps-available/agama.ini
-        owner: root
-        group: root
-        mode: "0644"
-        backup: true
-      notify: Restart uWSGI
-
-    - name: Enable uWSGI app (symlink)
-      become: true
-      ansible.builtin.file:
-        src: /etc/uwsgi/apps-available/agama.ini
-        dest: /etc/uwsgi/apps-enabled/agama.ini
-        state: link
-        force: true
-      notify: Restart uWSGI
-
-    # --- Детект и фиксация сервиса
-    - name: Detect uWSGI service unit to manage (prefer uwsgi-emperor)
-      become: true
-      ansible.builtin.shell: |
-        set -e
-        if systemctl list-unit-files | grep -q '^uwsgi-emperor\.service'; then
-          echo uwsgi-emperor
-        elif systemctl list-unit-files | grep -q '^uwsgi\.service'; then
-          echo uwsgi
-        else
-          echo ""
-        fi
-      args: { executable: /bin/bash }
-      register: _uwsgi_unit
-      changed_when: false
-
-    - name: Fail if no uWSGI systemd unit found
-      ansible.builtin.assert:
-        that: _uwsgi_unit.stdout | length > 0
-        fail_msg: "Не найден ни uwsgi-emperor.service, ни uwsgi.service. Проверьте установку пакетов."
-
-    - name: Remember detected uWSGI unit
-      ansible.builtin.set_fact:
-        uwsgi_unit: "{{ _uwsgi_unit.stdout }}"
-
-    # --- Чтобы не мешал uwsgi.service, если он есть
-    - name: Disable and stop plain uwsgi.service if emperor is used
-      become: true
-      ansible.builtin.service:
-        name: uwsgi
-        state: stopped
-        enabled: false
-      when: uwsgi_unit == 'uwsgi-emperor'
-      ignore_errors: true
-
-    # --- Запуск emperor
-    - name: Ensure uWSGI emperor is started and enabled
-      become: true
-      ansible.builtin.service:
-        name: "{{ uwsgi_unit }}"
-        state: started
-        enabled: true
-
+- name: Start uwsgi
+  service:
+    name: uwsgi
+    state: started
+    enabled: yes
+    
+- name: Ensure uWSGI service is running and enabled
+  ansible.builtin.service:
+    name: uwsgi
+    state: started
+    enabled: true
+  become: true

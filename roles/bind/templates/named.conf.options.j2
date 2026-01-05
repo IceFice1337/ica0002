@@ -1,28 +1,19 @@
 # roles/bind/templates/named.conf.options.j2
+acl "connection" {
+	{{ local_network }};
+	{{ localhost }};
+};
+
 options {
   directory "/var/cache/bind";
-  recursion yes;
-
-  allow-query {
-  {% for net in dns_allow %}
-      {{ net }};
-  {% endfor %}
-  };
-
-  allow-recursion {
-  {% for net in dns_allow %}
-      {{ net }};
-  {% endfor %}
-  };
-
+  
   forwarders {
   {% for ip in dns_forwarders %}
       {{ ip }};
   {% endfor %}
   };
 
+  allow-query { connection; };
   dnssec-validation auto;
-  listen-on { any; };
-  listen-on-v6 { any; };
 };
 
