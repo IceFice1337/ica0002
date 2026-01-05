@@ -1,12 +1,26 @@
-$TTL	604800
-{{ startup_domain }}.	IN	SOA	IceFice1337-2.{{ startup_domain }}. admin.{{ startup_domain }}. (
-			      2		; Serial
-			 604800		; Refresh
-			  86400		; Retry
-			2419200		; Expire
-			 604800 )	; Negative Cache TTL
+$TTL 604800
+
+@   IN  SOA ns1.{{ startup_domain }}. admin.{{ startup_domain }}. (
+        2026010501 ; Serial
+        604800     ; Refresh
+        86400      ; Retry
+        2419200    ; Expire
+        604800 )   ; Negative Cache TTL
+
 ;
-{{ startup_domain }}.	IN	NS	IceFice1337-2
-{% for VM in groups['all'] %}
-{{ VM }}    IN    A    {{ hostvars[VM]['ansible_default_ipv4']['address'] }}
+; Name servers
+;
+@       IN  NS  ns1.{{ startup_domain }}.
+
+;
+; DNS server A record
+;
+ns1     IN  A   {{ hostvars[dns_vm].ansible_default_ipv4.address }}
+
+;
+; Hosts
+;
+{% for host in groups['all'] %}
+{{ host }}    IN  A   {{ hostvars[host].ansible_default_ipv4.address }}
 {% endfor %}
+

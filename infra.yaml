@@ -9,6 +9,7 @@
 # DNS сервер — VM-2
 - name: DNS server
   hosts: dns_server
+  gather_facts: true
   become: true
   roles:
     - bind
@@ -36,10 +37,12 @@
     - uwsgi
     - nginx
 
-- name: Prometheus server
+# Monitoring (Prometheus + Grafana)
+- name: Monitoring server
   hosts: prometheus
   become: true
   roles:
     - prometheus
+    - grafana
     - nginx
 

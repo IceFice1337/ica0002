@@ -1,4 +1,6 @@
+# roles/nginx/handlers/main.yaml
 ---
+
 - name: Reload nginx
   ansible.builtin.service:
     name: nginx

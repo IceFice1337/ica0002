@@ -3,18 +3,23 @@
   ansible.builtin.apt:
     name: prometheus
     state: present
+  become: true
 
 - name: Deploy Prometheus config
   ansible.builtin.template:
     src: prometheus.yml.j2
     dest: /etc/prometheus/prometheus.yml
+    owner: root
+    group: root
+    mode: "0644"
   notify: Restart Prometheus
+  become: true
 
 - name: Configure external URL
   ansible.builtin.lineinfile:
     path: /etc/default/prometheus
     regexp: '^ARGS='
-    line: 'ARGS="--web.external-url=http://{{ hostvars[prom_vm].ansible_host }}:{{ prometheus_http_port }}/prometheus"'
+    line: 'ARGS="--web.external-url=/prometheus --web.route-prefix=/prometheus"'
   notify: Restart Prometheus
 
 - name: Ensure Prometheus is started and enabled
@@ -23,3 +28,4 @@
     state: started
     enabled: true
   become: true
+

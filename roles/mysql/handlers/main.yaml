@@ -1,7 +1,6 @@
 ---
-- name: Restart MySQL
+- name: Restart MySQL exporter
   ansible.builtin.service:
-    name: mysql
+    name: prometheus-mysqld-exporter
     state: restarted
-  become: true
 

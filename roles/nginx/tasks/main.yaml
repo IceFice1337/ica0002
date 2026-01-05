@@ -30,6 +30,7 @@
   notify: Reload nginx
   become: true
 
+# --- nginx exporter ---
 - name: Install nginx exporter
   ansible.builtin.apt:
     name: prometheus-nginx-exporter
@@ -41,7 +42,7 @@
     path: /etc/default/prometheus-nginx-exporter
     regexp: '^ARGS='
     line: 'ARGS="-nginx.scrape-uri http://127.0.0.1:8080/nginx_status"'
-  notify: Restart nginx exporter
+  notify: Restart nginx exporter 
   become: true
 
 - name: Ensure nginx exporter running
@@ -51,6 +52,7 @@
     enabled: true
   become: true
 
+# --- AGAMA (только web VM) ---
 - name: Deploy AGAMA nginx site
   ansible.builtin.template:
     src: agama.conf.j2
@@ -68,23 +70,25 @@
   notify: Reload nginx
   become: true
 
-- name: Deploy Prometheus nginx site
+# --- Monitoring (Prometheus + Grafana) ---
+- name: Deploy monitoring nginx site
   ansible.builtin.template:
-    src: prometheus-proxy.conf.j2
-    dest: /etc/nginx/sites-available/prometheus
+    src: monitoring.conf.j2
+    dest: /etc/nginx/sites-available/monitoring
   when: inventory_hostname == prom_vm
   notify: Reload nginx
   become: true
 
-- name: Enable Prometheus site
+- name: Enable monitoring site
   ansible.builtin.file:
-    src: /etc/nginx/sites-available/prometheus
-    dest: /etc/nginx/sites-enabled/prometheus
+    src: /etc/nginx/sites-available/monitoring
+    dest: /etc/nginx/sites-enabled/monitoring
     state: link
   when: inventory_hostname == prom_vm
   notify: Reload nginx
   become: true
 
+# --- validate ---
 - name: Validate nginx configuration
   ansible.builtin.command: nginx -t
   changed_when: false

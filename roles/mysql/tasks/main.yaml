@@ -73,6 +73,7 @@
     group: prometheus
     mode: '0400'
   no_log: true
+  notify: Restart MySQL exporter
   become: true
    
 - name: Configure mysqld exporter service arguments
