@@ -7,10 +7,11 @@ db_vm: "IceFice1337-2"
 dns_vm: "IceFice1337-2"
 prom_vm: "IceFice1337-2"
 
-prometheus_http_port: "{{ hostvars[prom_vm].ansible_port | regex_replace('22$', '80') }}"
+prometheus_http_port: "{{ hostvars[prom_vm].ansible_port }}"
 
 local_network: 192.168.42.0/23
 localhost: 127.0.0.0/8
+ansible_host: 193.40.157.25
 
 dns_forwarders:
   - "1.1.1.1"

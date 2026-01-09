@@ -28,7 +28,6 @@
         }
       }
   notify: Reload nginx
-  become: true
 
 # --- nginx exporter ---
 - name: Install nginx exporter
@@ -73,26 +72,24 @@
 # --- Monitoring (Prometheus + Grafana) ---
 - name: Deploy monitoring nginx site
   ansible.builtin.template:
-    src: monitoring.conf.j2
-    dest: /etc/nginx/sites-available/monitoring
-  when: inventory_hostname == prom_vm
+    src: default.j2
+    dest: /etc/nginx/sites-enabled/default
   notify: Reload nginx
   become: true
 
-- name: Enable monitoring site
-  ansible.builtin.file:
-    src: /etc/nginx/sites-available/monitoring
-    dest: /etc/nginx/sites-enabled/monitoring
-    state: link
-  when: inventory_hostname == prom_vm
-  notify: Reload nginx
-  become: true
+#- name: Enable monitoring site
+#  ansible.builtin.file:
+#    src: /etc/nginx/sites-available/monitoring
+#    dest: /etc/nginx/sites-enabled/monitoring
+#    state: link
+#  notify: Reload nginx
+#  become: true
 
 # --- validate ---
-- name: Validate nginx configuration
-  ansible.builtin.command: nginx -t
-  changed_when: false
-  become: true
+#- name: Validate nginx configuration
+#  ansible.builtin.command: nginx -t
+#  changed_when: false
+#  become: true
 
 - name: Ensure nginx is started and enabled
   ansible.builtin.service:

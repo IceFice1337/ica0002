@@ -5,6 +5,7 @@
   become: true
   roles:
     - init
+    - loki
 
 # DNS сервер — VM-2
 - name: DNS server
@@ -45,4 +46,5 @@
     - prometheus
     - grafana
     - nginx
+
 

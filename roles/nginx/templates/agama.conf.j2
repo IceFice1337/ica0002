@@ -4,10 +4,22 @@ server {
 
     server_name _;
 
+    access_log /var/log/nginx/agama.log;
+
     location / {
         include uwsgi_params;
         uwsgi_pass unix:/run/uwsgi/app/agama/socket;
         uwsgi_read_timeout 60s;
+    }
+
+    location /grafana {
+        access_log off;
+        return 404;
+    }
+
+    location /prometheus {
+        access_log off;
+        return 404;
     }
 }
 

@@ -1,0 +1,24 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name _;
+
+    {% if inventory_hostname in groups['prometheus'] %}
+
+    	location = /prometheus {
+    		proxy_set_header Host $http_host;
+        	proxy_pass http://localhost:9090;
+        	proxy_set_header X-Forwarded-Proto $scheme;
+    	}
+    {% endif %}
+
+    {% if inventory_hostname == prom_vm %}
+
+    	location = /grafana {
+        	proxy_set_header Host $http_host;
+        	proxy_pass http://localhost:3000;
+        	proxy_set_header X-Forwarded-Proto $scheme;
+   	 }
+   	 {% endif %}
+	}

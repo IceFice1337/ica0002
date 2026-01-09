@@ -1,6 +1,6 @@
 [all]
-IceFice1337-1 ansible_host=193.40.157.25 ansible_port=22722 ansible_user=ubuntu 
-IceFice1337-2 ansible_host=193.40.157.25 ansible_port=22222 ansible_user=ubuntu 
+IceFice1337-1 ansible_host=193.40.157.25 ansible_port=19722 ansible_user=ubuntu 
+IceFice1337-2 ansible_host=193.40.157.25 ansible_port=7322 ansible_user=ubuntu 
 
 [web_servers]
 IceFice1337-1
@@ -17,4 +17,10 @@ IceFice1337-2
 [resolv]
 IceFice1337-1
 IceFice1337-2
+
+[grafana]
+IceFice1337-2
+
+
+
 

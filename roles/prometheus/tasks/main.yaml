@@ -15,12 +15,13 @@
   notify: Restart Prometheus
   become: true
 
-- name: Configure external URL
+- name: Configure Prometheus web settings
   ansible.builtin.lineinfile:
     path: /etc/default/prometheus
     regexp: '^ARGS='
-    line: 'ARGS="--web.external-url=/prometheus --web.route-prefix=/prometheus"'
+    line: 'ARGS=" --web.external-url=http://{{ ansible_host }}:{{ ansible_port + 58 }}/prometheus"'
   notify: Restart Prometheus
+  become: true
 
 - name: Ensure Prometheus is started and enabled
   ansible.builtin.service:

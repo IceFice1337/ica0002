@@ -1,16 +1,19 @@
+---
 - name: Update APT cache
   ansible.builtin.apt:
     cache_valid_time: 86400
+  become: true
 
 - name: Install Prometheus Node Exporter
   ansible.builtin.apt:
     name: prometheus-node-exporter
     state: present
-    
+  become: true
+
 - name: Ensure node exporter is started and enabled
   ansible.builtin.service:
     name: prometheus-node-exporter
     state: started
     enabled: true
+  become: true
 
-    

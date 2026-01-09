@@ -18,15 +18,45 @@
     update_cache: true
   become: true
 
-- name: Deploy Grafana config
-  ansible.builtin.template:
-    src: grafana.ini.j2
-    dest: /etc/grafana/grafana.ini
-    owner: root
-    group: grafana
-    mode: "0640"
+# ---------------- PROVISIONING ----------------
+
+- name: Create Grafana provisioning directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/grafana/provisioning/datasources
+    - /etc/grafana/provisioning/dashboards
+    - /var/lib/grafana/dashboards
+  become: true
+
+- name: Provision Prometheus datasource
+  ansible.builtin.copy:
+    src: datasources.yml
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    mode: "0644"
   notify: Restart Grafana
   become: true
+
+- name: Provision dashboards config
+  ansible.builtin.copy:
+    src: dashboards.yml
+    dest: /etc/grafana/provisioning/dashboards/default.yml
+    mode: "0644"
+  become: true
+
+- name: Install Main dashboard
+  ansible.builtin.copy:
+    src: main.json
+    dest: /var/lib/grafana/dashboards/main.json
+    owner: grafana
+    group: grafana
+    mode: "0644"
+  notify: Restart Grafana
+  become: true
+
+# ---------------- SERVICE ----------------
 
 - name: Ensure Grafana is started and enabled
   ansible.builtin.service:
