@@ -1,0 +1,2 @@
+50 22 * * * root cp -r /tmp/loki /home/backup/loki
+55 22 * * * backup duplicity --no-encryption full /home/backup/loki rsync://{{ backup_user }}@{{ backup_host }}/loki

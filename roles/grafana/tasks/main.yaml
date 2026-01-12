@@ -18,7 +18,11 @@
     update_cache: true
   become: true
 
-# ---------------- PROVISIONING ----------------
+- name: Configure grafana.ini
+  ansible.builtin.template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+  notify: Restart Grafana
 
 - name: Create Grafana provisioning directories
   ansible.builtin.file:
@@ -56,7 +60,10 @@
   notify: Restart Grafana
   become: true
 
-# ---------------- SERVICE ----------------
+- name: Deploy MySQL dashboard JSON
+  ansible.builtin.copy:
+    src: mysql.json
+    dest: /etc/grafana/provisioning/dashboards/mysql.json
 
 - name: Ensure Grafana is started and enabled
   ansible.builtin.service:

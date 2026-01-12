@@ -7,11 +7,16 @@ db_vm: "IceFice1337-2"
 dns_vm: "IceFice1337-2"
 prom_vm: "IceFice1337-2"
 
-prometheus_http_port: "{{ hostvars[prom_vm].ansible_port }}"
+public_http_port: "{{ hostvars[inventory_hostname].ansible_port | int + 58 }}"
+public_ip: "{{ hostvars[inventory_hostname].ansible_host }}"
 
 local_network: 192.168.42.0/23
 localhost: 127.0.0.0/8
-ansible_host: 193.40.157.25
+
+backup_server_ip: 192.168.42.5
+backup_user: backup
+backup_host: "{{ groups['prometheus'][0] }}"
+mysql_backup_password: "BackupPass123"
 
 dns_forwarders:
   - "1.1.1.1"
@@ -45,4 +50,6 @@ mysql_exporter_password: !vault |
           35646432386136383733656336656263363936613738366262333961353834613465656336306364
           6133326662333139620a353261303536663237326664373763333266306138626131656163333438
           30316530303234616333333063623430346464663464356665656564646362396236
+
+backup_server_ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAtnpnME3TsMyvcJyiYawMBod33jkDcFG9Pb1rlxDiXX"
 

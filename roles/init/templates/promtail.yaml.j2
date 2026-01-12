@@ -9,13 +9,13 @@ clients:
   - url: http://{{ groups['loki'][0] }}:3100/loki/api/v1/push
 
 scrape_configs:
-  - job_name: system
+  - job_name: agama
     static_configs:
       - targets:
           - localhost
         labels:
           host: {{ inventory_hostname }}
-          __path__: /var/log/syslog
+          filename: /var/log/nginx/agama.log
 
   - job_name: nginx
     static_configs:

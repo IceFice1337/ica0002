@@ -1,0 +1,2 @@
+backups_total{user="<github>"}
+backup_last_success_time{user="<github>"}

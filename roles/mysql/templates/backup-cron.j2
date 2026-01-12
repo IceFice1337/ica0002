@@ -1,0 +1,4 @@
+30 22 * * * backup mysqldump agama > /home/backup/mysql/agama.sql
+40 22 * * 0 backup duplicity --no-encryption full /home/backup/mysql rsync://{{ backup_user }}@{{ backup_host }}/mysql
+40 22 * * 1-6 backup duplicity --no-encryption incremental /home/backup/mysql rsync://{{ backup_user }}@{{ backup_host }}/mysql
+

@@ -5,6 +5,13 @@
     state: present
   become: true
 
+- name: Add Prometheus defaults
+  ansible.builtin.template:
+    src: prometheus.j2
+    dest: /etc/default/prometheus
+  notify: Restart Prometheus
+  become: true
+
 - name: Deploy Prometheus config
   ansible.builtin.template:
     src: prometheus.yml.j2
@@ -15,18 +22,26 @@
   notify: Restart Prometheus
   become: true
 
-- name: Configure Prometheus web settings
-  ansible.builtin.lineinfile:
-    path: /etc/default/prometheus
-    regexp: '^ARGS='
-    line: 'ARGS=" --web.external-url=http://{{ ansible_host }}:{{ ansible_port + 58 }}/prometheus"'
-  notify: Restart Prometheus
-  become: true
-
 - name: Ensure Prometheus is started and enabled
   ansible.builtin.service:
     name: prometheus
     state: started
     enabled: true
   become: true
+
+- name: Create Prometheus backup directory
+  ansible.builtin.file:
+    path: /home/backup/prometheus
+    state: directory
+    owner: backup
+    group: backup
+    mode: "0750"
+
+- name: Install Prometheus backup cron
+  ansible.builtin.template:
+    src: backup-cron.j2
+    dest: /etc/cron.d/prometheus-backup
+    owner: root
+    group: root
+    mode: "0644"
 

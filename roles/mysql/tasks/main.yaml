@@ -1,6 +1,4 @@
 ---
-# roles/mysql/tasks/main.yml
-
 - name: Install MySQL server and Python driver
   ansible.builtin.apt:
     name:
@@ -11,14 +9,14 @@
     cache_valid_time: 3600
   become: true
 
-- name: Ensure MySQL is started and enabled
+- name: Ensure MySQL started and enabled
   ansible.builtin.service:
     name: mysql
     state: started
     enabled: true
   become: true
 
-- name: Configure MySQL bind-address (override)
+- name: Configure MySQL bind-address
   ansible.builtin.copy:
     dest: /etc/mysql/mysql.conf.d/override.cnf
     content: |
@@ -37,7 +35,7 @@
     login_unix_socket: /var/run/mysqld/mysqld.sock
   become: true
 
-- name: MySQL user for AGAMA (remote, limited to its DB)
+- name: MySQL user for AGAMA
   community.mysql.mysql_user:
     name: "{{ mysql_user }}"
     host: "%"
@@ -75,8 +73,8 @@
   no_log: true
   notify: Restart MySQL exporter
   become: true
-   
-- name: Configure mysqld exporter service arguments
+
+- name: Configure MySQL exporter args
   ansible.builtin.lineinfile:
     path: /etc/default/prometheus-mysqld-exporter
     regexp: '^ARGS='
@@ -84,10 +82,49 @@
   notify: Restart MySQL exporter
   become: true
 
-- name: Restart MySQL exporter
+- name: Ensure MySQL exporter running
   ansible.builtin.service:
     name: prometheus-mysqld-exporter
-    state: restarted
+    state: started
     enabled: true
+  become: true
+
+- name: Create MySQL backup directory
+  ansible.builtin.file:
+    path: /home/backup/mysql
+    state: directory
+    owner: backup
+    group: backup
+    mode: "0750"
+  become: true
+
+- name: MySQL backup user
+  community.mysql.mysql_user:
+    name: backup
+    host: localhost
+    password: "{{ mysql_backup_password }}"
+    priv: "{{ mysql_database }}.*:SELECT,LOCK TABLES"
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  no_log: true
+  become: true
+
+- name: Backup user .my.cnf
+  ansible.builtin.template:
+    src: backup.my.cnf.j2
+    dest: /home/backup/.my.cnf
+    owner: backup
+    group: backup
+    mode: "0400"
+  no_log: true
+  become: true
+
+- name: Install MySQL backup cron
+  ansible.builtin.template:
+    src: backup-cron.j2
+    dest: /etc/cron.d/mysql-backup
+    owner: root
+    group: root
+    mode: "0644"
   become: true
 

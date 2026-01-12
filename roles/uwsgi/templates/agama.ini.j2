@@ -5,7 +5,7 @@ module = agama:app
 uid = agama
 gid = adm
 
-env = AGAMA_DATABASE_URI=mysql+pymysql://{{mysql_user}}:{{mysql_password}}@{{mysql_host}}/{{mysql_database}}
+env = AGAMA_DATABASE_URI=sqlite:////opt/agama/db.sqlite3
 
 socket = 127.0.0.1:5000
 
@@ -14,3 +14,4 @@ plugins = python3
 logto = /var/log/uwsgi/app/agama.log
 logfile-chown = root:adm
 logfile-chmod = 640
+

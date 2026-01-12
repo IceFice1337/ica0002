@@ -1,10 +1,12 @@
+log_format agama_logs '$status $request_time';
+
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
 
     server_name _;
 
-    access_log /var/log/nginx/agama.log;
+    access_log /var/log/nginx/agama.log agama_logs;
 
     location / {
         include uwsgi_params;
@@ -13,12 +15,10 @@ server {
     }
 
     location /grafana {
-        access_log off;
         return 404;
     }
 
     location /prometheus {
-        access_log off;
         return 404;
     }
 }

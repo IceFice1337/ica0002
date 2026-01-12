@@ -17,3 +17,37 @@
     enabled: true
   become: true
 
+- name: Ensure backup user exists
+  ansible.builtin.user:
+    name: backup
+    home: /home/backup
+    create_home: yes
+    shell: /bin/bash
+    generate_ssh_key: yes
+    ssh_key_bits: 2048
+    ssh_key_file: .ssh/id_rsa
+  become: true
+
+- name: Install known_hosts for backup user
+  ansible.builtin.template:
+    src: backup_known_hosts.j2
+    dest: /home/backup/.ssh/known_hosts
+    owner: backup
+    group: backup
+    mode: "0644"
+  become: true
+
+- name: Create restore directory
+  file:
+    path: /home/backup/restore
+    state: directory
+    owner: backup
+    group: backup
+    mode: "0750"
+
+- name: Install duplicity
+  apt:
+    name: duplicity
+    state: present
+    update_cache: true
+

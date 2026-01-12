@@ -1,6 +1,5 @@
 # roles/nginx/tasks/main.yaml
 ---
-
 - name: Install Nginx
   ansible.builtin.apt:
     name: nginx
@@ -8,14 +7,14 @@
     update_cache: true
   become: true
 
-- name: Disable default nginx site
+- name: Remove default nginx site
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled/default
     state: absent
   notify: Reload nginx
   become: true
 
-- name: Enable nginx stub_status
+- name: Configure nginx stub_status
   ansible.builtin.copy:
     dest: /etc/nginx/conf.d/stub_status.conf
     content: |
@@ -28,8 +27,8 @@
         }
       }
   notify: Reload nginx
+  become: true
 
-# --- nginx exporter ---
 - name: Install nginx exporter
   ansible.builtin.apt:
     name: prometheus-nginx-exporter
@@ -41,7 +40,7 @@
     path: /etc/default/prometheus-nginx-exporter
     regexp: '^ARGS='
     line: 'ARGS="-nginx.scrape-uri http://127.0.0.1:8080/nginx_status"'
-  notify: Restart nginx exporter 
+  notify: Restart nginx exporter
   become: true
 
 - name: Ensure nginx exporter running
@@ -51,47 +50,23 @@
     enabled: true
   become: true
 
-# --- AGAMA (только web VM) ---
-- name: Deploy AGAMA nginx site
+- name: Deploy AGAMA nginx config
   ansible.builtin.template:
     src: agama.conf.j2
-    dest: /etc/nginx/sites-available/agama
-  when: inventory_hostname == web_vm
-  notify: Reload nginx
-  become: true
-
-- name: Enable AGAMA site
-  ansible.builtin.file:
-    src: /etc/nginx/sites-available/agama
     dest: /etc/nginx/sites-enabled/agama
-    state: link
-  when: inventory_hostname == web_vm
+  when: inventory_hostname in groups['web_servers']
   notify: Reload nginx
   become: true
 
-# --- Monitoring (Prometheus + Grafana) ---
-- name: Deploy monitoring nginx site
+- name: Deploy monitoring nginx config
   ansible.builtin.template:
     src: default.j2
-    dest: /etc/nginx/sites-enabled/default
+    dest: /etc/nginx/sites-enabled/monitoring
+  when: inventory_hostname in groups['prometheus']
   notify: Reload nginx
   become: true
 
-#- name: Enable monitoring site
-#  ansible.builtin.file:
-#    src: /etc/nginx/sites-available/monitoring
-#    dest: /etc/nginx/sites-enabled/monitoring
-#    state: link
-#  notify: Reload nginx
-#  become: true
-
-# --- validate ---
-#- name: Validate nginx configuration
-#  ansible.builtin.command: nginx -t
-#  changed_when: false
-#  become: true
-
-- name: Ensure nginx is started and enabled
+- name: Ensure nginx started and enabled
   ansible.builtin.service:
     name: nginx
     state: started

@@ -20,8 +20,8 @@
   ansible.builtin.apt:
     name: loki
     state: present
+  when: inventory_hostname in groups['prometheus']
   become: true
-  when: inventory_hostname not in groups['prometheus']
 
 - name: Install Promtail
   ansible.builtin.apt:
@@ -34,7 +34,7 @@
     name: loki
     state: started
     enabled: true
-  when: inventory_hostname not in groups['prometheus']
+  when: inventory_hostname in groups['prometheus']
   become: true
 
 - name: Ensure Promtail is started and enabled
@@ -43,4 +43,20 @@
     state: started
     enabled: true
   become: true
+
+- name: Create Loki backup directory
+  ansible.builtin.file:
+    path: /home/backup/loki
+    state: directory
+    owner: backup
+    group: backup
+    mode: "0750"
+
+- name: Install Loki backup cron
+  ansible.builtin.template:
+    src: backup-cron.j2
+    dest: /etc/cron.d/loki-backup
+    owner: root
+    group: root
+    mode: "0644"
 
