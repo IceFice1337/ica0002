@@ -21,6 +21,13 @@ IceFice1337-2
 [grafana]
 IceFice1337-2
 
+[haproxy]
+IceFice1337-1
 
+[keepalived]
+IceFice1337-1
+
+[loki]
+IceFice1337-2
 
 

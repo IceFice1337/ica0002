@@ -1,65 +1,48 @@
----
-- name: Add Grafana GPG key
-  ansible.builtin.apt_key:
-    url: https://packages.grafana.com/gpg.key
-    state: present
+- name: Pull Grafana Docker image
+  community.docker.docker_image:
+    name: grafana/grafana
+    source: pull
 
-- name: Add Grafana repository
-  ansible.builtin.apt_repository:
-    repo: "deb https://packages.grafana.com/oss/deb stable main"
-    state: present
+- name: Create Grafana directories
+  ansible.builtin.file:
+    path: "/opt/grafana/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - ""
+    - provisioning
+    - provisioning/dashboards
+    - provisioning/datasources
 
-- name: Install Grafana
-  ansible.builtin.apt:
-    name: grafana
-    state: present
-    update_cache: true
-
-- name: Configure grafana.ini
+- name: Deploy grafana.ini
   ansible.builtin.template:
     src: grafana.ini.j2
-    dest: /etc/grafana/grafana.ini
-  notify: Restart Grafana
+    dest: /opt/grafana/grafana.ini
+    owner: 472
+    group: 472
+    mode: '0400'
+  notify: Restart Grafana container
 
-- name: Create provisioning directories
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: directory
-    mode: "0755"
-  loop:
-    - /etc/grafana/provisioning/datasources
-    - /etc/grafana/provisioning/dashboards
-    - /var/lib/grafana/dashboards
+- name: Deploy datasources provisioning
+  ansible.builtin.template:
+    src: datasources.j2
+    dest: /opt/grafana/provisioning/datasources/default.yaml
+  notify: Restart Grafana container
 
-- name: Provision Prometheus datasource
-  ansible.builtin.copy:
-    src: datasources.yml
-    dest: /etc/grafana/provisioning/datasources/prometheus.yml
-    mode: "0644"
-  notify: Restart Grafana
+- name: Deploy dashboards provider
+  ansible.builtin.template:
+    src: providers.j2
+    dest: /opt/grafana/provisioning/dashboards/default.yaml
+  notify: Restart Grafana container
 
-- name: Provision dashboards config
-  ansible.builtin.copy:
-    src: dashboards.yml
-    dest: /etc/grafana/provisioning/dashboards/default.yml
-
-- name: Install Main dashboard
-  ansible.builtin.copy:
-    src: main.json
-    dest: /var/lib/grafana/dashboards/main.json
-    owner: grafana
-    group: grafana
-    mode: "0644"
-  notify: Restart Grafana
-
-- name: Install MySQL dashboard
-  ansible.builtin.copy:
-    src: mysql.json
-    dest: /var/lib/grafana/dashboards/mysql.json
-
-- name: Enable and start Grafana
-  ansible.builtin.service:
-    name: grafana-server
+- name: Run Grafana container
+  community.docker.docker_container:
+    name: grafana
+    image: grafana/grafana
     state: started
-    enabled: true
+    restart_policy: always
+    published_ports:
+      - "3001:3000"
+    volumes:
+      - /opt/grafana:/etc/grafana
 

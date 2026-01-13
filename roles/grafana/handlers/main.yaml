@@ -1,6 +1,6 @@
-- name: Restart Grafana
-  ansible.builtin.service:
-    name: grafana-server
-    state: restarted
-  become: true
+- name: Restart Grafana container
+  community.docker.docker_container:
+    name: grafana
+    state: started
+    restart: true
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Prometheus Keepalived Exporter
+After=keepalived.service
+Requires=keepalived.service
+
+[Service]
+ExecStart=/usr/bin/keepalived-exporter --web.listen-address={{ ansible_default_ipv4.address }}:9102
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

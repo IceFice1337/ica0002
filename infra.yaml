@@ -46,3 +46,15 @@
     - grafana
     - nginx
 
+- name: Load Balancer (HAProxy)
+  hosts: haproxy
+  become: true
+  roles:
+    - haproxy
+
+- name: Failover (Keepalived)
+  hosts: keepalived
+  become: true
+  roles:
+    - keepalived
+
