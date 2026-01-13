@@ -3,52 +3,28 @@ server {
     server_name _;
 
 {% if inventory_hostname in groups['web_servers'] %}
-    # Agama
+    # Agama Docker
     location / {
-        include uwsgi_params;
-        uwsgi_pass unix:/run/uwsgi/app/agama/socket;
-        uwsgi_read_timeout 60s;
+        proxy_pass http://127.0.0.1:8001/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 {% endif %}
 
 {% if inventory_hostname in groups['prometheus'] %}
-    # Redirect /prometheus -> /prometheus/
-    location = /prometheus {
-        return 301 /prometheus/;
-    }
-
     # Prometheus
     location /prometheus/ {
         proxy_pass http://127.0.0.1:9090/prometheus/;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
-{% endif %}
 
-{% if inventory_hostname in groups['grafana'] %}
-    # Redirect /grafana -> /grafana/
-    location = /grafana {
-        return 301 /grafana/;
-    }
-
-    # Grafana
+    # Grafana Docker
     location /grafana/ {
-        proxy_pass http://127.0.0.1:3000/grafana/;
+        proxy_pass http://127.0.0.1:3000/;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 {% endif %}
 }
-
-{% if inventory_hostname in groups['prometheus'] %}
-# stub_status for nginx exporter
-server {
-    listen 127.0.0.1:8080;
-    location /nginx_status {
-        stub_status;
-        allow 127.0.0.1;
-        deny all;
-    }
-}
-{% endif %}
 

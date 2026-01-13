@@ -7,44 +7,42 @@
     - init
     - loki
 
-# DNS сервер — VM-2
 - name: DNS server
   hosts: dns_server
-  gather_facts: true
   become: true
   roles:
     - bind
 
-# DNS на всех
-- name: DNS client settings on all VMs
+- name: DNS client
   hosts: all
   become: true
   roles:
     - resolv
 
-# MySQL
-- name: Database servers
+- name: Database
   hosts: db_servers
   become: true
   roles:
     - mysql
 
-# Web
-- name: Web servers
+- name: Install Docker everywhere needed
+  hosts: web_servers,prometheus
+  become: true
+  roles:
+    - docker
+
+- name: Web (Agama in Docker)
   hosts: web_servers
   become: true
   roles:
     - agama
-    - uwsgi
     - nginx
 
-# Monitoring (Prometheus + Grafana)
-- name: Monitoring server
+- name: Monitoring (Prometheus + Grafana in Docker)
   hosts: prometheus
   become: true
   roles:
     - prometheus
     - grafana
     - nginx
-
 

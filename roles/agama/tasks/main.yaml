@@ -1,25 +1,13 @@
 ---
-- name: Ensure system user 'agama' exists
-  ansible.builtin.user:
+- name: Run Agama container
+  community.docker.docker_container:
     name: agama
-    state: present
-
-- name: Create directory /opt/agama owned by user agama
-  file:
-    path: /opt/agama
-    owner: agama
-    state: directory
-    mode: 0700
-
-- name: Install python3-flask-sqlalchemy
-  apt:
-    name: 
-      - python3-flask-sqlalchemy
-      - python3-pymysql 
-    state: present
-
-- name: Download file agama.py
-  ansible.builtin.get_url:
-    url: https://raw.githubusercontent.com/hudolejev/agama/main/agama.py
-    dest: /opt/agama/agama.py
+    image: ghcr.io/hudolejev/agama:latest
+    state: started
+    restart_policy: always
+    ports:
+      - "8001:8000"
+    env:
+      AGAMA_DATABASE_URI: "mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ mysql_host }}/{{ mysql_database }}"
+  become: true
 

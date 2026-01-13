@@ -16,12 +16,15 @@
     enabled: true
   become: true
 
-- name: Configure MySQL bind-address
+- name: Configure MySQL server config
   ansible.builtin.copy:
     dest: /etc/mysql/mysql.conf.d/override.cnf
     content: |
       [mysqld]
       bind-address = 0.0.0.0
+      server-id = 1
+      log_bin = /var/log/mysql/mysql-bin.log
+      binlog_do_db = {{ mysql_database }}
     owner: root
     group: root
     mode: "0644"
@@ -56,6 +59,17 @@
     login_unix_socket: /var/run/mysqld/mysqld.sock
   no_log: true
   become: true
+  
+ - name: MySQL replication user
+  community.mysql.mysql_user:
+    name: replicator
+    host: "%"
+    password: "ReplicatorPass123"
+    priv: "*.*:REPLICATION SLAVE"
+    state: present
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  no_log: true
+  become: true 
 
 - name: Install MySQL exporter
   ansible.builtin.apt:

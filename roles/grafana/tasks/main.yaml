@@ -1,74 +1,55 @@
 ---
-- name: Add Grafana GPG key
-  ansible.builtin.apt_key:
-    url: https://packages.grafana.com/gpg.key
-    state: present
-  become: true
-
-- name: Add Grafana repository
-  ansible.builtin.apt_repository:
-    repo: "deb https://packages.grafana.com/oss/deb stable main"
-    state: present
-  become: true
-
-- name: Install Grafana OSS
-  ansible.builtin.apt:
-    name: grafana
-    state: present
-    update_cache: true
-  become: true
-
-- name: Configure grafana.ini
-  ansible.builtin.template:
-    src: grafana.ini.j2
-    dest: /etc/grafana/grafana.ini
-  notify: Restart Grafana
-
-- name: Create Grafana provisioning directories
+- name: Create Grafana directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
     mode: "0755"
   loop:
-    - /etc/grafana/provisioning/datasources
-    - /etc/grafana/provisioning/dashboards
-    - /var/lib/grafana/dashboards
+    - /opt/grafana/provisioning/datasources
+    - /opt/grafana/provisioning/dashboards
+    - /opt/grafana/dashboards
   become: true
 
 - name: Provision Prometheus datasource
   ansible.builtin.copy:
     src: datasources.yml
-    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    dest: /opt/grafana/provisioning/datasources/prometheus.yml
     mode: "0644"
-  notify: Restart Grafana
   become: true
 
 - name: Provision dashboards config
   ansible.builtin.copy:
     src: dashboards.yml
-    dest: /etc/grafana/provisioning/dashboards/default.yml
-    mode: "0644"
+    dest: /opt/grafana/provisioning/dashboards/default.yml
   become: true
 
 - name: Install Main dashboard
   ansible.builtin.copy:
     src: main.json
-    dest: /var/lib/grafana/dashboards/main.json
-    owner: grafana
-    group: grafana
-    mode: "0644"
-  notify: Restart Grafana
+    dest: /opt/grafana/dashboards/main.json
   become: true
 
-- name: Deploy MySQL dashboard JSON
+- name: Install MySQL dashboard
   ansible.builtin.copy:
     src: mysql.json
-    dest: /etc/grafana/provisioning/dashboards/mysql.json
+    dest: /opt/grafana/dashboards/mysql.json
+  become: true
 
-- name: Ensure Grafana is started and enabled
-  ansible.builtin.service:
-    name: grafana-server
+- name: Run Grafana container
+  community.docker.docker_container:
+    name: grafana
+    image: grafana/grafana-oss:latest
     state: started
-    enabled: true
+    restart_policy: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - /opt/grafana/provisioning:/etc/grafana/provisioning
+      - /opt/grafana/dashboards:/var/lib/grafana/dashboards
+    env:
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/grafana"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
   become: true
 
