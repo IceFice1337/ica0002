@@ -1,30 +1,40 @@
 server {
     listen 80 default_server;
     server_name _;
-
+	
 {% if inventory_hostname in groups['web_servers'] %}
-    # Agama Docker
     location / {
-        proxy_pass http://127.0.0.1:8001/;
+        proxy_pass http://localhost:8001;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 {% endif %}
-
+	
 {% if inventory_hostname in groups['prometheus'] %}
-    # Prometheus
-    location /prometheus/ {
-        proxy_pass http://127.0.0.1:9090/prometheus/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
+    location /prometheus {
+        proxy_pass http://localhost:9090/prometheus;
     }
-
-    # Grafana Docker
-    location /grafana/ {
-        proxy_pass http://127.0.0.1:3000/;
+{% endif %}
+{% if inventory_hostname in groups['grafana'] %}
+    location /grafana {
+        proxy_pass http://localhost:3001/grafana;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 {% endif %}
 }
 
+{% if inventory_hostname in groups['resolv'] %}
+server {
+    listen 8080;
+    server_name _;
+
+    location /stub_status {
+        stub_status;
+    }
+}
+{% endif %}

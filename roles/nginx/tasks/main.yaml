@@ -1,39 +1,41 @@
-# roles/nginx/tasks/main.yaml
 ---
-- name: Install Nginx
+- name: Install nginx
   ansible.builtin.apt:
     name: nginx
     state: present
     update_cache: true
-  become: true
 
-- name: Remove default nginx site
+- name: Remove all existing nginx sites
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled
+    state: directory
+    mode: "0755"
+  notify: Reload nginx
+
+- name: Remove default site if exists
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled/default
     state: absent
   notify: Reload nginx
-  become: true
+  
+- name: Remove legacy nginx site configs
+  ansible.builtin.file:
+    path: "/etc/nginx/sites-enabled/{{ item }}"
+    state: absent
+  loop:
+    - agama
+    - monitoring  
 
-- name: Configure nginx stub_status
-  ansible.builtin.copy:
-    dest: /etc/nginx/conf.d/stub_status.conf
-    content: |
-      server {
-        listen 127.0.0.1:8080;
-        location /nginx_status {
-          stub_status;
-          allow 127.0.0.1;
-          deny all;
-        }
-      }
+- name: Deploy single nginx default config
+  ansible.builtin.template:
+    src: default.j2
+    dest: /etc/nginx/sites-enabled/default
   notify: Reload nginx
-  become: true
 
 - name: Install nginx exporter
   ansible.builtin.apt:
     name: prometheus-nginx-exporter
     state: present
-  become: true
 
 - name: Configure nginx exporter
   ansible.builtin.lineinfile:
@@ -41,35 +43,16 @@
     regexp: '^ARGS='
     line: 'ARGS="-nginx.scrape-uri http://127.0.0.1:8080/nginx_status"'
   notify: Restart nginx exporter
-  become: true
+
+- name: Ensure nginx running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
 
 - name: Ensure nginx exporter running
   ansible.builtin.service:
     name: prometheus-nginx-exporter
     state: started
     enabled: true
-  become: true
-
-- name: Deploy AGAMA nginx config
-  ansible.builtin.template:
-    src: agama.conf.j2
-    dest: /etc/nginx/sites-enabled/agama
-  when: inventory_hostname in groups['web_servers']
-  notify: Reload nginx
-  become: true
-
-- name: Deploy monitoring nginx config
-  ansible.builtin.template:
-    src: default.j2
-    dest: /etc/nginx/sites-enabled/monitoring
-  when: inventory_hostname in groups['prometheus']
-  notify: Reload nginx
-  become: true
-
-- name: Ensure nginx started and enabled
-  ansible.builtin.service:
-    name: nginx
-    state: started
-    enabled: true
-  become: true
 

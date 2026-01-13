@@ -4,11 +4,11 @@ datasources:
   - name: Prometheus
     type: prometheus
     access: proxy
-    url: http://localhost:9090/prometheus
+    url: http://{{ hostvars[groups['prometheus'][0]].inventory_hostname }}.{{ startup_domain }}/prometheus
     isDefault: true
 
   - name: Loki
     type: loki
     access: proxy
-    url: http://{{ groups['loki'][0] }}:3100
+    url: "http://{{ groups['loki'][0] }}.{{ startup_domain }}:3100"
 

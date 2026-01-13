@@ -18,3 +18,12 @@
     name: python3-docker
     state: present
   become: true
+  
+- name: Install Loki Docker logging plugin
+  community.docker.docker_plugin:
+    plugin_name: grafana/loki-docker-driver:latest
+    state: enable
+  register: loki_plugin
+  retries: 5
+  delay: 10
+  until: loki_plugin is succeeded  

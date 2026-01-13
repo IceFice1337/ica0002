@@ -60,7 +60,7 @@
   no_log: true
   become: true
   
- - name: MySQL replication user
+- name: MySQL replication user
   community.mysql.mysql_user:
     name: replicator
     host: "%"

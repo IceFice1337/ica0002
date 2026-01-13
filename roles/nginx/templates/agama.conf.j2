@@ -9,9 +9,9 @@ server {
     access_log /var/log/nginx/agama.log agama_logs;
 
     location / {
-        include uwsgi_params;
-        uwsgi_pass unix:/run/uwsgi/app/agama/socket;
-        uwsgi_read_timeout 60s;
+        proxy_pass http://127.0.0.1:8001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location /grafana {

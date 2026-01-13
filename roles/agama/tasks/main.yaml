@@ -1,13 +1,53 @@
 ---
+- name: Install Docker
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - python3-docker
+    state: present
+    update_cache: true
+  become: true
+
+- name: Ensure Docker running
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  become: true
+
+- name: Create /opt/agama
+  ansible.builtin.file:
+    path: /opt/agama
+    state: directory
+  become: true
+
+- name: Download Agama files
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/hudolejev/agama/main/{{ item }}"
+    dest: "/opt/agama/{{ item }}"
+  loop:
+    - agama.py
+    - Dockerfile
+  become: true
+
+- name: Build Agama Docker image
+  community.docker.docker_image:
+    name: agama
+    source: build
+    build:
+      path: /opt/agama
+  become: true
+
 - name: Run Agama container
   community.docker.docker_container:
     name: agama
-    image: ghcr.io/hudolejev/agama:latest
+    image: agama
     state: started
     restart_policy: always
-    ports:
+    published_ports:
       - "8001:8000"
     env:
       AGAMA_DATABASE_URI: "mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ mysql_host }}/{{ mysql_database }}"
+  no_log: true
   become: true
 
