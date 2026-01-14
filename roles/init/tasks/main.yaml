@@ -50,4 +50,11 @@
     name: duplicity
     state: present
     update_cache: true
+    
+- name: Ensure hostname resolvable locally
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    line: "127.0.1.1 {{ inventory_hostname }}"
+    state: present
+  become: true
 

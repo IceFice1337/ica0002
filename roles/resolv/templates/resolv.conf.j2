@@ -1,3 +1,9 @@
-nameserver {{ hostvars['IceFice1337-2']['ansible_default_ipv4']['address'] }}
 search {{ startup_domain }}
+
+{% for host in groups['dns_primary'] %}
+nameserver {{ hostvars[host].ansible_default_ipv4.address }}
+{% endfor %}
+{% for host in groups['dns_secondary'] %}
+nameserver {{ hostvars[host].ansible_default_ipv4.address }}
+{% endfor %}
 

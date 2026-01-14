@@ -16,18 +16,11 @@
     enabled: true
   become: true
 
-- name: Configure MySQL server config
-  ansible.builtin.copy:
-    dest: /etc/mysql/mysql.conf.d/mysqld.cnf
-    content: |
-      [mysqld]
-      bind-address = 0.0.0.0
-      server-id = 1
-      log_bin = /var/log/mysql/mysql-bin.log
-      binlog_do_db = {{ mysql_database }}
-    owner: root
-    group: root
-    mode: "0644"
+- name: Comment out bind-address in default mysqld.cnf
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^bind-address'
+    line: '# bind-address disabled by Ansible'
   notify: Restart MySQL
 
 - name: Ensure AGAMA database exists
@@ -74,7 +67,7 @@
   ansible.builtin.apt:
     name: prometheus-mysqld-exporter
     state: present
-  become: true
+    policy_rc_d: 101
 
 - name: Configure MySQL exporter credentials
   ansible.builtin.template:
@@ -87,13 +80,14 @@
   notify: Restart MySQL exporter
   become: true
 
-- name: Configure MySQL exporter args
-  ansible.builtin.lineinfile:
-    path: /etc/default/prometheus-mysqld-exporter
-    regexp: '^ARGS='
-    line: 'ARGS="--config.my-cnf=/var/lib/prometheus/.my.cnf"'
+- name: Ensure MySQL exporter uses correct config file
+  ansible.builtin.template:
+    src: mysqld_exporter.j2
+    dest: /etc/default/prometheus-mysqld-exporter
+    owner: root
+    group: root
+    mode: '0644'
   notify: Restart MySQL exporter
-  become: true
 
 - name: Ensure MySQL exporter running
   ansible.builtin.service:

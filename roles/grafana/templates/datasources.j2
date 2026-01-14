@@ -1,13 +1,14 @@
 apiVersion: 1
+
 datasources:
   - name: Prometheus
     type: prometheus
     access: proxy
-    url: http://{{ hostvars[groups['prometheus'][0]].ansible_default_ipv4.address }}:9090/prometheus
+    url: "http://localhost/prometheus"
     isDefault: true
 
   - name: Loki
     type: loki
     access: proxy
-    url: http://{{ hostvars[groups['loki'][0]].ansible_default_ipv4.address }}:3100
+    url: http://loki.{{ startup_domain }}:3100
 

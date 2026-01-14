@@ -1,31 +1,23 @@
 $TTL 604800
 
-@   IN  SOA ns1.{{ startup_domain }}. admin.{{ startup_domain }}. (
-        2026010501 ; Serial
-        604800     ; Refresh
-        86400      ; Retry
-        2419200    ; Expire
-        604800 )   ; Negative Cache TTL
+@ IN SOA ns1.{{ startup_domain }}. admin.{{ startup_domain }}. (
+    {{ (self | hash('sha1'))[:8] | int(base=16) }}
+    604800
+    86400
+    2419200
+    604800 )
 
-;
-; Name servers
-;
-@       IN  NS  ns1.{{ startup_domain }}.
+@ IN NS ns1.{{ startup_domain }}.
+@ IN NS ns2.{{ startup_domain }}.
 
-;
-; DNS server A record
-;
-ns1     IN  A   {{ hostvars[dns_vm].ansible_default_ipv4.address }}
+ns1 IN A {{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }}
+ns2 IN A {{ hostvars[groups['dns_secondary'][0]].ansible_default_ipv4.address }}
 
-;
-; Hosts (VMs from inventory)
-;
 {% for host in groups['all'] %}
-{{ host }}    IN  A   {{ hostvars[host].ansible_default_ipv4.address }}
+{{ host }} IN A {{ hostvars[host].ansible_default_ipv4.address }}
 {% endfor %}
 
-;
-; Backup server (Lab 9 requirement)
-;
-backup IN A {{ backup_server_ip }}
+backup     IN A     {{ backup_server_ip }}
+prometheus IN CNAME {{ groups['prometheus'][0] }}.{{ startup_domain }}.
+grafana    IN CNAME {{ groups['grafana'][0] }}.{{ startup_domain }}.
 

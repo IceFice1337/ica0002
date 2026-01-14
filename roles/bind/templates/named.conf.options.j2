@@ -17,3 +17,13 @@ options {
   dnssec-validation auto;
 };
 
+key "transfer.key" {
+    algorithm hmac-sha256;
+    secret "{{ dns_transfer_key }}";
+};
+
+key "nsupdate.key" {
+    algorithm hmac-sha256;
+    secret "{{ dns_nsupdate_key }}";
+};
+

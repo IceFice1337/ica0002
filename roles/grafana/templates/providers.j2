@@ -1,8 +1,10 @@
 apiVersion: 1
 providers:
-  - name: Main
-    orgId: 1
-    folder: ''
-    type: file
-    options:
-      path: /opt/grafana/provisioning/dashboards
+- name: 'Main'
+  orgId: 1
+  folder: ''
+  type: file
+  disableDeletion: false
+  updateIntervalSeconds: 30
+  options:
+    path: /etc/grafana/provisioning/dashboards

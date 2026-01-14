@@ -34,6 +34,17 @@
     src: providers.j2
     dest: /opt/grafana/provisioning/dashboards/default.yaml
   notify: Restart Grafana container
+  
+- name: Deploy Main dashboard JSON
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/opt/grafana/provisioning/dashboards/{{ item }}"
+  loop:
+    - backups.json
+    - main.json
+    - mysql.json
+    - agama-logs.json
+    - agama-sli.json
 
 - name: Run Grafana container
   community.docker.docker_container:
@@ -45,4 +56,22 @@
       - "3001:3000"
     volumes:
       - /opt/grafana:/etc/grafana
+
+- name: Install dnspython for nsupdate
+  ansible.builtin.apt:
+    name: python3-dnspython
+    state: present
+  become: true
+
+- name: Create grafana CNAME
+  community.general.nsupdate:
+    server: "{{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }}"
+    zone: "{{ startup_domain }}"
+    record: "grafana.{{ startup_domain }}."
+    type: CNAME
+    value: "{{ inventory_hostname }}.{{ startup_domain }}."
+    key_name: "nsupdate.key"
+    key_secret: "{{ dns_nsupdate_key }}"
+    key_algorithm: hmac-sha256
+  run_once: true
 

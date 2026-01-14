@@ -1,4 +1,17 @@
+{% if inventory_hostname in groups['dns_primary'] %}
 zone "{{ startup_domain }}" {
-    type primary;
+    type master;
     file "/var/cache/bind/db.{{ startup_domain }}";
+    allow-transfer { key "transfer.key"; };
+    allow-update { key "nsupdate.key"; };
 };
+{% endif %}
+
+{% if inventory_hostname in groups['dns_secondary'] %}
+zone "{{ startup_domain }}" {
+    type slave;
+    masters { {{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }}; };
+    file "/var/cache/bind/slaves/db.{{ startup_domain }}";
+};
+{% endif %}
+
