@@ -1,3 +1,4 @@
+---
 - name: Install keepalived
   ansible.builtin.apt:
     name: keepalived
@@ -37,8 +38,9 @@
     owner: root
     group: root
     mode: '0640'
-  become: true
   notify: Restart keepalived
+  no_log: true
+  become: true
 
 - name: Enable and start keepalived
   ansible.builtin.service:
@@ -47,15 +49,25 @@
     enabled: true
   become: true
 
-- name: Download keepalived exporter
+# ---- keepalived exporter ----
+
+- name: Download keepalived exporter package
   ansible.builtin.get_url:
     url: https://github.com/mehdy/keepalived-exporter/releases/download/v1.7.0/keepalived-exporter_1.7.0_linux_amd64.deb
     dest: /tmp/keepalived-exporter.deb
+    checksum: "sha256:d5ee93a3ef1c883fe8b61d233cb45fb5fe40634960f32b7819a50fa83471c9ce"
   become: true
+
+- name: Check if keepalived exporter installed
+  ansible.builtin.command: dpkg -s keepalived-exporter
+  register: keepalived_exporter_installed
+  failed_when: false
+  changed_when: false
 
 - name: Install keepalived exporter
   ansible.builtin.apt:
     deb: /tmp/keepalived-exporter.deb
+  when: keepalived_exporter_installed.rc != 0
   become: true
 
 - name: Install exporter systemd unit

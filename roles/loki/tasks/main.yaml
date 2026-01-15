@@ -11,8 +11,6 @@
     state: present
   become: true
 
-# --- Ensure Loki user/group FIRST ---
-
 - name: Ensure loki group exists
   ansible.builtin.group:
     name: loki

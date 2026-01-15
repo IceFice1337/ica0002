@@ -43,8 +43,8 @@
   become: true
   notify: Restart bind
   tags: [bind]
+  no_log: true
 
-# forward zone (только на primary)
 - name: Deploy forward zone on primary
   ansible.builtin.template:
     src: db.zone.j2

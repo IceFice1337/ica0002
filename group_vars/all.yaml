@@ -16,6 +16,7 @@ dns_nets:
 startup_domain: "{{ dns_name }}"
 dns_zone_path: "/var/cache/bind/db.{{ dns_name }}"
 dns_zone_file: "db.{{ dns_name }}"
+dns_zone_serial: 2026011501
 
 mysql_host: "{{ groups['db_master'][0] }}"
 mysql_database: agama
@@ -95,8 +96,7 @@ agama_container_prefix: "agama"
 vip_address: >-
   {% set ip = hostvars[groups['app_servers'][0]].ansible_default_ipv4.address %}
   {% set p = ip.split('.') %}
-  {{ p[0] }}.{{ p[1] }}.42.200
-
+  {{ p[0] }}.{{ p[1] }}.100.{{ p[3] }}
 
 keepalived_auth_pass: !vault |
           $ANSIBLE_VAULT;1.1;AES256

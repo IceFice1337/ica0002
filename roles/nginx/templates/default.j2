@@ -38,6 +38,7 @@ server {
 }
 
 {% if inventory_hostname in groups['web_servers'] %}
+
 server {
     listen 8080;
     server_name _;
@@ -46,5 +47,6 @@ server {
         stub_status;
     }
 }
+
 {% endif %}
 

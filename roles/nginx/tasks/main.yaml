@@ -6,26 +6,10 @@
     update_cache: true
   become: true
 
-- name: Deploy nginx main config
-  ansible.builtin.template:
-    src: nginx.conf.j2
-    dest: /etc/nginx/nginx.conf
-  notify: Reload nginx
-  become: true
-
-- name: Ensure sites-enabled exists
-  ansible.builtin.file:
-    path: /etc/nginx/sites-enabled
-    state: directory
-    mode: "0755"
-  notify: Reload nginx
-  become: true
-
-- name: Remove default site if exists
+- name: Remove package default site
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled/default
     state: absent
-  notify: Reload nginx
   become: true
 
 - name: Remove legacy nginx site configs
@@ -35,13 +19,15 @@
   loop:
     - agama
     - monitoring
-  notify: Reload nginx
   become: true
 
 - name: Deploy nginx site config
   ansible.builtin.template:
     src: default.j2
-    dest: /etc/nginx/sites-enabled/default
+    dest: /etc/nginx/sites-enabled/main.conf
+    owner: root
+    group: root
+    mode: '0644'
   notify: Reload nginx
   become: true
 

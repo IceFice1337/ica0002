@@ -1,13 +1,12 @@
 acl "connection" {
   192.168.42.0/23;
   127.0.0.0/8;
-  172.17.0.0/16;   # docker network
+  172.17.0.0/16;
 };
 
 options {
   directory "/var/cache/bind";
 
-  # Listen on all interfaces (important for docker)
   listen-on { any; };
   listen-on-v6 { any; };
 
@@ -29,8 +28,6 @@ key "transfer.key" {
     algorithm hmac-sha256;
     secret "{{ dns_transfer_key }}";
 };
-
-# TSIG key for nsupdate
 key "nsupdate.key" {
     algorithm hmac-sha256;
     secret "{{ dns_nsupdate_key }}";

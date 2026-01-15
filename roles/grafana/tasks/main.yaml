@@ -22,6 +22,7 @@
     group: 472
     mode: '0400'
   notify: Restart Grafana container
+  no_log: true
 
 - name: Deploy datasources provisioning
   ansible.builtin.template:
@@ -63,15 +64,4 @@
     state: present
   become: true
 
-- name: Create grafana CNAME
-  community.general.nsupdate:
-    server: "{{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }}"
-    zone: "{{ startup_domain }}"
-    record: "grafana.{{ startup_domain }}."
-    type: CNAME
-    value: "{{ inventory_hostname }}.{{ startup_domain }}."
-    key_name: "nsupdate.key"
-    key_secret: "{{ dns_nsupdate_key }}"
-    key_algorithm: hmac-sha256
-  run_once: true
 

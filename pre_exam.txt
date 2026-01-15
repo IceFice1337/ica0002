@@ -1,0 +1,1468 @@
+Thu Jan 15 03:49:39 PM UTC 2026
++ hostname
+depavl
++ ansible-playbook infra.yaml --diff
+
+PLAY [Initial setup] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [init : Update APT cache] *************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Install Prometheus Node Exporter] *********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [init : Ensure node exporter is started and enabled] **********************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure backup user exists] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure backup .ssh directory exists] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+TASK [init : Install known_hosts for backup user] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [init : Create restore directory] *****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [init : Install duplicity] ************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Ensure hostname resolvable locally] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Create node_exporter textfile collector directory] ****************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+PLAY [DNS servers] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Install Bind9] ****************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [bind : Ensure bind cache directories exist] ******************************
+ok: [IceFice1337-3] => (item=/var/cache/bind)
+ok: [IceFice1337-2] => (item=/var/cache/bind)
+ok: [IceFice1337-1] => (item=/var/cache/bind)
+ok: [IceFice1337-3] => (item=/var/cache/bind/slaves)
+ok: [IceFice1337-1] => (item=/var/cache/bind/slaves)
+ok: [IceFice1337-2] => (item=/var/cache/bind/slaves)
+
+TASK [bind : Configure named.conf.options] *************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Configure named.conf.local] ***************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Deploy forward zone on primary] ***********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Deploy reverse zone on primary] ***********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Validate Bind configuration] **************************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [bind : Ensure Bind9 is started and enabled] ******************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [DNS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+TASK [resolv : Stop and disable systemd-resolved (Ubuntu/Debian)] **************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+TASK [resolv : Deploy resolv.conf with our DNS and search domain] **************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [Database] ****************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Install MySQL server and Python driver] **************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Ensure MySQL started and enabled] ********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Set MySQL server-id] *********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Comment out bind-address] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Ensure AGAMA database exists] ************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : MySQL user for AGAMA] ********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Install prometheus-mysqld-exporter] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : MySQL exporter user] *********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Deploy MySQL exporter credentials] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Deploy MySQL backup credentials] *********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Configure MySQL exporter service] ********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Ensure MySQL exporter running] ***********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : MySQL backup cron] ***********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [Docker] ******************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [docker : Install docker] *************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [docker : Ensure docker is started and enabled] ***************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [docker : Install docker python module] ***********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [docker : Install Loki Docker logging plugin] *****************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+PLAY [Web stack] ***************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Install Docker] **************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Ensure Docker running] *******************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Create /opt/agama] ***********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Download Agama files] ********************************************
+ok: [IceFice1337-2] => (item=agama.py)
+ok: [IceFice1337-1] => (item=agama.py)
+ok: [IceFice1337-1] => (item=Dockerfile)
+ok: [IceFice1337-2] => (item=Dockerfile)
+
+TASK [agama : Build Agama Docker image] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [agama : Run Agama container] *********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Install nginx] ***************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Remove package default site] *************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Remove legacy nginx site configs] ********************************
+ok: [IceFice1337-1] => (item=agama)
+ok: [IceFice1337-2] => (item=agama)
+ok: [IceFice1337-1] => (item=monitoring)
+ok: [IceFice1337-2] => (item=monitoring)
+
+TASK [nginx : Deploy nginx site config] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Install prometheus-nginx-exporter] *******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Configure nginx exporter] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Ensure nginx running] ********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Ensure nginx exporter running] ***********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Install haproxy] ***********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Deploy haproxy config] *****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Enable haproxy] ************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Install haproxy exporter] **************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Configure haproxy exporter] ************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Enable haproxy exporter] ***************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Create systemd override dir for haproxy] ***********************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Install haproxy systemd override] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install keepalived] *****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Create keepalived_script user] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Ensure script directory exists] *****************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Install HAProxy check script] *******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Deploy keepalived configuration] ****************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Enable and start keepalived] ********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Download keepalived exporter package] ***********************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Check if keepalived exporter installed] *********************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install keepalived exporter] ********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+
+TASK [keepalived : Install exporter systemd unit] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Enable exporter] ********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [Monitoring stack] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus] *****************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Add Prometheus defaults] ************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create systemd override directory for Prometheus] ***********
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create systemd override directory for Prometheus] ***********
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus systemd override] ************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Deploy Prometheus config] ***********************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Ensure Prometheus is started and enabled] *******************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create Prometheus backup directory] *************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus backup cron] *****************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Pull Grafana Docker image] *************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Create Grafana directories] ************************************
+ok: [IceFice1337-3] => (item=)
+ok: [IceFice1337-3] => (item=provisioning)
+ok: [IceFice1337-3] => (item=provisioning/dashboards)
+ok: [IceFice1337-3] => (item=provisioning/datasources)
+
+TASK [grafana : Deploy grafana.ini] ********************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy datasources provisioning] *******************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy dashboards provider] ************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy Main dashboard JSON] ************************************
+ok: [IceFice1337-3] => (item=backups.json)
+ok: [IceFice1337-3] => (item=main.json)
+ok: [IceFice1337-3] => (item=mysql.json)
+ok: [IceFice1337-3] => (item=agama-logs.json)
+ok: [IceFice1337-3] => (item=agama-sli.json)
+
+TASK [grafana : Run Grafana container] *****************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Install dnspython for nsupdate] ********************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Install nginx] ***************************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Remove package default site] *************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Remove legacy nginx site configs] ********************************
+ok: [IceFice1337-3] => (item=agama)
+ok: [IceFice1337-3] => (item=monitoring)
+
+TASK [nginx : Deploy nginx site config] ****************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Install prometheus-nginx-exporter] *******************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Configure nginx exporter] ****************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Ensure nginx running] ********************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Ensure nginx exporter running] ***********************************
+ok: [IceFice1337-3]
+
+TASK [loki : Add Grafana GPG key] **********************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Add Grafana APT repository] ***************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure loki group exists] *****************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure loki user exists] ******************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Loki] *****************************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Promtail] *************************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Deploy Promtail config] *******************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Loki tmp dir exists] ***************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Loki is started and enabled] *******************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Promtail is started and enabled] ***************************
+ok: [IceFice1337-3]
+
+TASK [loki : Create Loki backup directory] *************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Loki backup cron] *****************************************
+ok: [IceFice1337-3]
+
+PLAY RECAP *********************************************************************
+IceFice1337-1              : ok=73   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+IceFice1337-2              : ok=73   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+IceFice1337-3              : ok=66   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
++ ansible-playbook infra.yaml --diff
+
+PLAY [Initial setup] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Update APT cache] *************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Install Prometheus Node Exporter] *********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Ensure node exporter is started and enabled] **********************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure backup user exists] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure backup .ssh directory exists] ******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Install known_hosts for backup user] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [init : Create restore directory] *****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Install duplicity] ************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Ensure hostname resolvable locally] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Create node_exporter textfile collector directory] ****************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+PLAY [DNS servers] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [bind : Install Bind9] ****************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [bind : Ensure bind cache directories exist] ******************************
+ok: [IceFice1337-2] => (item=/var/cache/bind)
+ok: [IceFice1337-3] => (item=/var/cache/bind)
+ok: [IceFice1337-1] => (item=/var/cache/bind)
+ok: [IceFice1337-3] => (item=/var/cache/bind/slaves)
+ok: [IceFice1337-2] => (item=/var/cache/bind/slaves)
+ok: [IceFice1337-1] => (item=/var/cache/bind/slaves)
+
+TASK [bind : Configure named.conf.options] *************************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [bind : Configure named.conf.local] ***************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [bind : Deploy forward zone on primary] ***********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Deploy reverse zone on primary] ***********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Validate Bind configuration] **************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [bind : Ensure Bind9 is started and enabled] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+PLAY [DNS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [resolv : Stop and disable systemd-resolved (Ubuntu/Debian)] **************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [resolv : Deploy resolv.conf with our DNS and search domain] **************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+PLAY [Database] ****************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Install MySQL server and Python driver] **************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Ensure MySQL started and enabled] ********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Set MySQL server-id] *********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Comment out bind-address] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Ensure AGAMA database exists] ************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : MySQL user for AGAMA] ********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Install prometheus-mysqld-exporter] ******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : MySQL exporter user] *********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Deploy MySQL exporter credentials] *******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Deploy MySQL backup credentials] *********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Configure MySQL exporter service] ********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Ensure MySQL exporter running] ***********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : MySQL backup cron] ***********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+PLAY [Docker] ******************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [docker : Install docker] *************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [docker : Ensure docker is started and enabled] ***************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [docker : Install docker python module] ***********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [docker : Install Loki Docker logging plugin] *****************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+PLAY [Web stack] ***************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Install Docker] **************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [agama : Ensure Docker running] *******************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Create /opt/agama] ***********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [agama : Download Agama files] ********************************************
+ok: [IceFice1337-1] => (item=agama.py)
+ok: [IceFice1337-2] => (item=agama.py)
+ok: [IceFice1337-2] => (item=Dockerfile)
+ok: [IceFice1337-1] => (item=Dockerfile)
+
+TASK [agama : Build Agama Docker image] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [agama : Run Agama container] *********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Install nginx] ***************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Remove package default site] *************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Remove legacy nginx site configs] ********************************
+ok: [IceFice1337-1] => (item=agama)
+ok: [IceFice1337-2] => (item=agama)
+ok: [IceFice1337-1] => (item=monitoring)
+ok: [IceFice1337-2] => (item=monitoring)
+
+TASK [nginx : Deploy nginx site config] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Install prometheus-nginx-exporter] *******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Configure nginx exporter] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Ensure nginx running] ********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Ensure nginx exporter running] ***********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Install haproxy] ***********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Deploy haproxy config] *****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Enable haproxy] ************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Install haproxy exporter] **************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Configure haproxy exporter] ************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Enable haproxy exporter] ***************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Create systemd override dir for haproxy] ***********************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Install haproxy systemd override] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install keepalived] *****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Create keepalived_script user] ******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Ensure script directory exists] *****************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install HAProxy check script] *******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Deploy keepalived configuration] ****************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Enable and start keepalived] ********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Download keepalived exporter package] ***********************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Check if keepalived exporter installed] *********************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install keepalived exporter] ********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+
+TASK [keepalived : Install exporter systemd unit] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Enable exporter] ********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [Monitoring stack] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus] *****************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Add Prometheus defaults] ************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create systemd override directory for Prometheus] ***********
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create systemd override directory for Prometheus] ***********
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus systemd override] ************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Deploy Prometheus config] ***********************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Ensure Prometheus is started and enabled] *******************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create Prometheus backup directory] *************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus backup cron] *****************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Pull Grafana Docker image] *************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Create Grafana directories] ************************************
+ok: [IceFice1337-3] => (item=)
+ok: [IceFice1337-3] => (item=provisioning)
+ok: [IceFice1337-3] => (item=provisioning/dashboards)
+ok: [IceFice1337-3] => (item=provisioning/datasources)
+
+TASK [grafana : Deploy grafana.ini] ********************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy datasources provisioning] *******************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy dashboards provider] ************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy Main dashboard JSON] ************************************
+ok: [IceFice1337-3] => (item=backups.json)
+ok: [IceFice1337-3] => (item=main.json)
+ok: [IceFice1337-3] => (item=mysql.json)
+ok: [IceFice1337-3] => (item=agama-logs.json)
+ok: [IceFice1337-3] => (item=agama-sli.json)
+
+TASK [grafana : Run Grafana container] *****************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Install dnspython for nsupdate] ********************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Install nginx] ***************************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Remove package default site] *************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Remove legacy nginx site configs] ********************************
+ok: [IceFice1337-3] => (item=agama)
+ok: [IceFice1337-3] => (item=monitoring)
+
+TASK [nginx : Deploy nginx site config] ****************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Install prometheus-nginx-exporter] *******************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Configure nginx exporter] ****************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Ensure nginx running] ********************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Ensure nginx exporter running] ***********************************
+ok: [IceFice1337-3]
+
+TASK [loki : Add Grafana GPG key] **********************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Add Grafana APT repository] ***************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure loki group exists] *****************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure loki user exists] ******************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Loki] *****************************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Promtail] *************************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Deploy Promtail config] *******************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Loki tmp dir exists] ***************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Loki is started and enabled] *******************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Promtail is started and enabled] ***************************
+ok: [IceFice1337-3]
+
+TASK [loki : Create Loki backup directory] *************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Loki backup cron] *****************************************
+ok: [IceFice1337-3]
+
+PLAY RECAP *********************************************************************
+IceFice1337-1              : ok=73   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+IceFice1337-2              : ok=73   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+IceFice1337-3              : ok=66   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
++ ansible all -b -m reboot -a test_command=uptime
+IceFice1337-3 | CHANGED => {
+    "changed": true,
+    "elapsed": 17,
+    "rebooted": true
+}
+IceFice1337-1 | CHANGED => {
+    "changed": true,
+    "elapsed": 25,
+    "rebooted": true
+}
+IceFice1337-2 | CHANGED => {
+    "changed": true,
+    "elapsed": 26,
+    "rebooted": true
+}
++ sleep 15
++ ansible-playbook infra.yaml --diff
+
+PLAY [Initial setup] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+TASK [init : Update APT cache] *************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [init : Install Prometheus Node Exporter] *********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure node exporter is started and enabled] **********************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure backup user exists] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [init : Ensure backup .ssh directory exists] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+TASK [init : Install known_hosts for backup user] ******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Create restore directory] *****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+TASK [init : Install duplicity] ************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Ensure hostname resolvable locally] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [init : Create node_exporter textfile collector directory] ****************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+PLAY [DNS servers] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [bind : Install Bind9] ****************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [bind : Ensure bind cache directories exist] ******************************
+ok: [IceFice1337-3] => (item=/var/cache/bind)
+ok: [IceFice1337-1] => (item=/var/cache/bind)
+ok: [IceFice1337-2] => (item=/var/cache/bind)
+ok: [IceFice1337-3] => (item=/var/cache/bind/slaves)
+ok: [IceFice1337-1] => (item=/var/cache/bind/slaves)
+ok: [IceFice1337-2] => (item=/var/cache/bind/slaves)
+
+TASK [bind : Configure named.conf.options] *************************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [bind : Configure named.conf.local] ***************************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [bind : Deploy forward zone on primary] ***********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Deploy reverse zone on primary] ***********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Validate Bind configuration] **************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [bind : Ensure Bind9 is started and enabled] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+
+PLAY [DNS clients] *************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+ok: [IceFice1337-1]
+
+TASK [resolv : Stop and disable systemd-resolved (Ubuntu/Debian)] **************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+TASK [resolv : Deploy resolv.conf with our DNS and search domain] **************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+ok: [IceFice1337-3]
+
+PLAY [Database] ****************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Install MySQL server and Python driver] **************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Ensure MySQL started and enabled] ********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Set MySQL server-id] *********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Comment out bind-address] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Ensure AGAMA database exists] ************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : MySQL user for AGAMA] ********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Install prometheus-mysqld-exporter] ******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : MySQL exporter user] *********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Deploy MySQL exporter credentials] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Deploy MySQL backup credentials] *********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : Configure MySQL exporter service] ********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [mysql : Ensure MySQL exporter running] ***********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [mysql : MySQL backup cron] ***********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [Docker] ******************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [docker : Install docker] *************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [docker : Ensure docker is started and enabled] ***************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+TASK [docker : Install docker python module] ***********************************
+ok: [IceFice1337-3]
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [docker : Install Loki Docker logging plugin] *****************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+ok: [IceFice1337-3]
+
+PLAY [Web stack] ***************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Install Docker] **************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [agama : Ensure Docker running] *******************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Create /opt/agama] ***********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [agama : Download Agama files] ********************************************
+ok: [IceFice1337-2] => (item=agama.py)
+ok: [IceFice1337-1] => (item=agama.py)
+ok: [IceFice1337-2] => (item=Dockerfile)
+ok: [IceFice1337-1] => (item=Dockerfile)
+
+TASK [agama : Build Agama Docker image] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [agama : Run Agama container] *********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Install nginx] ***************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Remove package default site] *************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Remove legacy nginx site configs] ********************************
+ok: [IceFice1337-2] => (item=agama)
+ok: [IceFice1337-1] => (item=agama)
+ok: [IceFice1337-1] => (item=monitoring)
+ok: [IceFice1337-2] => (item=monitoring)
+
+TASK [nginx : Deploy nginx site config] ****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Install prometheus-nginx-exporter] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [nginx : Configure nginx exporter] ****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Ensure nginx running] ********************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [nginx : Ensure nginx exporter running] ***********************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Install haproxy] ***********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Deploy haproxy config] *****************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Enable haproxy] ************************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Install haproxy exporter] **************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Configure haproxy exporter] ************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Enable haproxy exporter] ***************************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [haproxy : Create systemd override dir for haproxy] ***********************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [haproxy : Install haproxy systemd override] ******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Install keepalived] *****************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Create keepalived_script user] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Ensure script directory exists] *****************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install HAProxy check script] *******************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Deploy keepalived configuration] ****************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Enable and start keepalived] ********************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+TASK [keepalived : Download keepalived exporter package] ***********************
+changed: [IceFice1337-1]
+changed: [IceFice1337-2]
+
+TASK [keepalived : Check if keepalived exporter installed] *********************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Install keepalived exporter] ********************************
+skipping: [IceFice1337-1]
+skipping: [IceFice1337-2]
+
+TASK [keepalived : Install exporter systemd unit] ******************************
+ok: [IceFice1337-1]
+ok: [IceFice1337-2]
+
+TASK [keepalived : Enable exporter] ********************************************
+ok: [IceFice1337-2]
+ok: [IceFice1337-1]
+
+PLAY [Monitoring stack] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus] *****************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Add Prometheus defaults] ************************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create systemd override directory for Prometheus] ***********
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create systemd override directory for Prometheus] ***********
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus systemd override] ************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Deploy Prometheus config] ***********************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Ensure Prometheus is started and enabled] *******************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Create Prometheus backup directory] *************************
+ok: [IceFice1337-3]
+
+TASK [prometheus : Install Prometheus backup cron] *****************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Pull Grafana Docker image] *************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Create Grafana directories] ************************************
+ok: [IceFice1337-3] => (item=)
+ok: [IceFice1337-3] => (item=provisioning)
+ok: [IceFice1337-3] => (item=provisioning/dashboards)
+ok: [IceFice1337-3] => (item=provisioning/datasources)
+
+TASK [grafana : Deploy grafana.ini] ********************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy datasources provisioning] *******************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy dashboards provider] ************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Deploy Main dashboard JSON] ************************************
+ok: [IceFice1337-3] => (item=backups.json)
+ok: [IceFice1337-3] => (item=main.json)
+ok: [IceFice1337-3] => (item=mysql.json)
+ok: [IceFice1337-3] => (item=agama-logs.json)
+ok: [IceFice1337-3] => (item=agama-sli.json)
+
+TASK [grafana : Run Grafana container] *****************************************
+ok: [IceFice1337-3]
+
+TASK [grafana : Install dnspython for nsupdate] ********************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Install nginx] ***************************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Remove package default site] *************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Remove legacy nginx site configs] ********************************
+ok: [IceFice1337-3] => (item=agama)
+ok: [IceFice1337-3] => (item=monitoring)
+
+TASK [nginx : Deploy nginx site config] ****************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Install prometheus-nginx-exporter] *******************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Configure nginx exporter] ****************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Ensure nginx running] ********************************************
+ok: [IceFice1337-3]
+
+TASK [nginx : Ensure nginx exporter running] ***********************************
+ok: [IceFice1337-3]
+
+TASK [loki : Add Grafana GPG key] **********************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Add Grafana APT repository] ***************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure loki group exists] *****************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure loki user exists] ******************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Loki] *****************************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Promtail] *************************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Deploy Promtail config] *******************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Loki tmp dir exists] ***************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Loki is started and enabled] *******************************
+ok: [IceFice1337-3]
+
+TASK [loki : Ensure Promtail is started and enabled] ***************************
+ok: [IceFice1337-3]
+
+TASK [loki : Create Loki backup directory] *************************************
+ok: [IceFice1337-3]
+
+TASK [loki : Install Loki backup cron] *****************************************
+ok: [IceFice1337-3]
+
+PLAY RECAP *********************************************************************
+IceFice1337-1              : ok=73   changed=1    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+IceFice1337-2              : ok=73   changed=1    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+IceFice1337-3              : ok=66   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
++ date
+Thu Jan 15 03:56:20 PM UTC 2026
