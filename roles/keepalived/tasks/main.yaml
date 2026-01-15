@@ -49,13 +49,19 @@
     enabled: true
   become: true
 
-# ---- keepalived exporter ----
+- name: Ensure exporter download directory exists
+  ansible.builtin.file:
+    path: /var/cache/keepalived
+    state: directory
+    mode: '0755'
+  become: true
 
 - name: Download keepalived exporter package
   ansible.builtin.get_url:
     url: https://github.com/mehdy/keepalived-exporter/releases/download/v1.7.0/keepalived-exporter_1.7.0_linux_amd64.deb
-    dest: /tmp/keepalived-exporter.deb
+    dest: /var/cache/keepalived/keepalived-exporter.deb
     checksum: "sha256:d5ee93a3ef1c883fe8b61d233cb45fb5fe40634960f32b7819a50fa83471c9ce"
+    force: no
   become: true
 
 - name: Check if keepalived exporter installed
@@ -66,7 +72,7 @@
 
 - name: Install keepalived exporter
   ansible.builtin.apt:
-    deb: /tmp/keepalived-exporter.deb
+    deb: /var/cache/keepalived/keepalived-exporter.deb
   when: keepalived_exporter_installed.rc != 0
   become: true
 
