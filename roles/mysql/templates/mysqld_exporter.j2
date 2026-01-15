@@ -1,2 +1,2 @@
-ARGS="--config.my-cnf=/var/lib/prometheus/.my.cnf"
+ARGS="--web.listen-address={{ inventory_hostname }}:9104 --config.my-cnf=/var/lib/prometheus/.my.cnf"
 

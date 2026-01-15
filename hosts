@@ -1,43 +1,47 @@
-[all]
-IceFice1337-1 ansible_host=193.40.157.25 ansible_port=35222 ansible_user=ubuntu 
-IceFice1337-2 ansible_host=193.40.157.25 ansible_port=25922 ansible_user=ubuntu 
-
-[web_servers]
-IceFice1337-1
-
-[db_servers]
-IceFice1337-2
-
-[dns_server]
-IceFice1337-2
+IceFice1337-1 ansible_host=193.40.157.25 ansible_port=25422 ansible_user=ubuntu
+IceFice1337-2 ansible_host=193.40.157.25 ansible_port=10322 ansible_user=ubuntu
+IceFice1337-3 ansible_host=193.40.157.25 ansible_port=11922 ansible_user=ubuntu
 
 [dns_primary]
-IceFice1337-2
+IceFice1337-3
 
 [dns_secondary]
 IceFice1337-1
+IceFice1337-2
 
 [dns_servers:children]
 dns_primary
 dns_secondary
 
-[prometheus]
+[db_master]
+IceFice1337-1
+
+[db_slave]
 IceFice1337-2
 
-[resolv]
+[db_servers:children]
+db_master
+db_slave
+
+[web_servers]
+IceFice1337-1
+IceFice1337-2
+
+[prometheus]
+IceFice1337-3
+
+[app_servers]
 IceFice1337-1
 IceFice1337-2
 
 [grafana]
-IceFice1337-2
-
-[haproxy]
-IceFice1337-1
-
-[keepalived]
-IceFice1337-1
+IceFice1337-3
 
 [loki]
-IceFice1337-2
+IceFice1337-3
 
+[resolv]
+IceFice1337-1
+IceFice1337-2
+IceFice1337-3
 

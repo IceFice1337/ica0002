@@ -1,20 +1,18 @@
----
 - name: Initial setup
   hosts: all
-  gather_facts: true
   become: true
+  gather_facts: true
   roles:
     - init
-    - loki
 
-- name: DNS server
-  hosts: dns_server
+- name: DNS servers
+  hosts: dns_servers
   become: true
   roles:
     - bind
 
-- name: DNS client
-  hosts: all
+- name: DNS clients
+  hosts: resolv
   become: true
   roles:
     - resolv
@@ -25,36 +23,27 @@
   roles:
     - mysql
 
-- name: Install Docker everywhere needed
+- name: Docker
   hosts: web_servers,prometheus
   become: true
   roles:
     - docker
 
-- name: Web (Agama in Docker)
+- name: Web stack
   hosts: web_servers
   become: true
   roles:
     - agama
     - nginx
+    - haproxy
+    - keepalived
 
-- name: Monitoring (Prometheus + Grafana in Docker)
+- name: Monitoring stack
   hosts: prometheus
   become: true
   roles:
     - prometheus
     - grafana
     - nginx
-
-- name: Load Balancer (HAProxy)
-  hosts: haproxy
-  become: true
-  roles:
-    - haproxy
-
-- name: Failover (Keepalived)
-  hosts: keepalived
-  become: true
-  roles:
-    - keepalived
+    - loki
 

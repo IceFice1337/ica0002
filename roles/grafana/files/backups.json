@@ -1,2 +1,34 @@
-backups_total{user="<github>"}
-backup_last_success_time{user="<github>"}
+{
+  "uid": "backups",
+  "title": "Backups",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+
+    {
+      "type": "stat",
+      "title": "MySQL last backup",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "backup_last_success_time{service=\"mysql\"}" }],
+      "fieldConfig": { "defaults": { "unit": "dateTimeFromNow" } },
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 4 }
+    },
+
+    {
+      "type": "stat",
+      "title": "Prometheus last backup",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "backup_last_success_time{service=\"prometheus\"}" }],
+      "fieldConfig": { "defaults": { "unit": "dateTimeFromNow" } },
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 4 }
+    },
+
+    {
+      "type": "stat",
+      "title": "Loki last backup",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "backup_last_success_time{service=\"loki\"}" }],
+      "fieldConfig": { "defaults": { "unit": "dateTimeFromNow" } },
+      "gridPos": { "x": 16,
+

@@ -11,9 +11,20 @@
     state: present
   become: true
 
-- name: Update APT cache
-  ansible.builtin.apt:
-    update_cache: true
+# --- Ensure Loki user/group FIRST ---
+
+- name: Ensure loki group exists
+  ansible.builtin.group:
+    name: loki
+    system: true
+  become: true
+
+- name: Ensure loki user exists
+  ansible.builtin.user:
+    name: loki
+    system: true
+    group: loki
+    shell: /usr/sbin/nologin
   become: true
 
 - name: Install Loki
@@ -29,12 +40,31 @@
     state: present
   become: true
 
+- name: Deploy Promtail config
+  ansible.builtin.template:
+    src: promtail.yaml.j2
+    dest: /etc/promtail/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Promtail
+  become: true
+
+- name: Ensure Loki tmp dir exists
+  ansible.builtin.file:
+    path: /tmp/loki
+    state: directory
+    owner: loki
+    group: loki
+    mode: '0755'
+  become: true
+
 - name: Ensure Loki is started and enabled
   ansible.builtin.service:
     name: loki
     state: started
     enabled: true
-  when: inventory_hostname in groups['prometheus']
+  when: inventory_hostname in groups['loki']
   become: true
 
 - name: Ensure Promtail is started and enabled
@@ -51,6 +81,7 @@
     owner: backup
     group: backup
     mode: "0750"
+  become: true
 
 - name: Install Loki backup cron
   ansible.builtin.template:
@@ -59,4 +90,5 @@
     owner: root
     group: root
     mode: "0644"
+  become: true
 

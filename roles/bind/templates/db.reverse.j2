@@ -1,0 +1,18 @@
+$TTL 604800
+@ IN SOA ns1.{{ startup_domain }}. admin.{{ startup_domain }}. (
+    {{ '%Y%m%d%H' | strftime }}
+    604800
+    86400
+    2419200
+    604800 )
+
+@ IN NS ns1.{{ startup_domain }}.
+@ IN NS ns2.{{ startup_domain }}.
+@ IN NS ns3.{{ startup_domain }}.
+
+{% for host in groups['all'] %}
+{% set ip = hostvars[host].ansible_default_ipv4.address %}
+{% set last = ip.split('.')[-1] %}
+{{ last }} IN PTR {{ host }}.{{ startup_domain }}.
+{% endfor %}
+

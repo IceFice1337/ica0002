@@ -2,4 +2,8 @@
   ansible.builtin.service:
     name: prometheus
     state: restarted
+    
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
 

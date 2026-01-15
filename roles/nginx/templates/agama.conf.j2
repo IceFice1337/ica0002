@@ -9,17 +9,12 @@ server {
     access_log /var/log/nginx/agama.log agama_logs;
 
     location / {
-        proxy_pass http://127.0.0.1:8001;
+        proxy_pass http://127.0.0.1:{{ agama_container_base_port }};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    location /grafana {
-        return 404;
-    }
-
-    location /prometheus {
-        return 404;
-    }
+    location /grafana { return 404; }
+    location /prometheus { return 404; }
 }
 

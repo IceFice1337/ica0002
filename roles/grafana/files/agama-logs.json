@@ -1,1 +1,19 @@
-{filename="/var/log/uwsgi/app/agama.log"}
+{
+  "uid": "agama-logs",
+  "title": "Agama logs",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "logs",
+      "title": "Agama logs",
+      "datasource": { "type": "loki", "uid": "DS_LOKI" },
+      "targets": [
+        { "expr": "{job=\"agama\"}" }
+      ],
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 12 }
+    }
+  ]
+}
+

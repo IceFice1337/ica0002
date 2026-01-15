@@ -1,3 +1,5 @@
-35 22 * * * backup curl -XPOST http://localhost:9090/prometheus/api/v1/admin/tsdb/snapshot
-45 22 * * 0 backup duplicity --no-encryption full /var/lib/prometheus/metrics2/snapshots rsync://{{ backup_user }}@{{ backup_host }}/prometheus
-45 22 * * 1-6 backup duplicity --no-encryption incremental /var/lib/prometheus/metrics2/snapshots rsync://{{ backup_user }}@{{ backup_host }}/prometheus
+35 22 * * * backup curl -XPOST http://localhost:9090/api/v1/admin/tsdb/snapshot
+45 22 * * 0 backup duplicity --no-encryption full /var/lib/prometheus/snapshots rsync://{{ backup_user }}@{{ backup_host }}/prometheus && \
+echo "backup_last_success_time{service=\"prometheus\"} $(date +\%s)" > /var/lib/node_exporter/textfile_collector/backup_prometheus.prom && \
+echo "backup_total{service=\"prometheus\"} $(($(cat /var/lib/node_exporter/textfile_collector/backup_prometheus.count 2>/dev/null || echo 0)+1))" > /var/lib/node_exporter/textfile_collector/backup_prometheus.count
+

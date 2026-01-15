@@ -1,5 +1,6 @@
 [server]
-root_url = %(protocol)s://%(domain)s/grafana
+domain = {{ inventory_hostname }}.{{ startup_domain }}
+root_url = http://%(domain)s/grafana/
 serve_from_sub_path = true
 
 [auth.anonymous]

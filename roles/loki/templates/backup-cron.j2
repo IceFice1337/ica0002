@@ -1,2 +1,5 @@
 50 22 * * * root cp -r /tmp/loki /home/backup/loki
-55 22 * * * backup duplicity --no-encryption full /home/backup/loki rsync://{{ backup_user }}@{{ backup_host }}/loki
+55 22 * * 0 backup duplicity --no-encryption full /home/backup/loki rsync://backup@{{ inventory_hostname }}/loki && \
+echo "backup_last_success_time{service=\"loki\"} \$(date +\%s)" > /var/lib/node_exporter/textfile_collector/backup_loki.prom && \
+echo "backup_total{service=\"loki\"} \$((\$(cat /var/lib/node_exporter/textfile_collector/backup_loki.count 2>/dev/null || echo 0)+1))" > /var/lib/node_exporter/textfile_collector/backup_loki.count
+

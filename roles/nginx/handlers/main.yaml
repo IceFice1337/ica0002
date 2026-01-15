@@ -1,13 +1,13 @@
 # roles/nginx/handlers/main.yaml
 ---
-
 - name: Reload nginx
   ansible.builtin.service:
     name: nginx
     state: reloaded
 
-- name: Restart nginx exporter
+- name: Restart Nginx exporter
   ansible.builtin.service:
     name: prometheus-nginx-exporter
     state: restarted
+
 

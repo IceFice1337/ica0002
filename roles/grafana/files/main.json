@@ -1,98 +1,89 @@
 {
-  "id": null,
-  "uid": "main-dashboard",
+  "uid": "main",
   "title": "Main",
-  "timezone": "browser",
   "schemaVersion": 38,
-  "version": 2,
+  "version": 1,
   "refresh": "10s",
   "panels": [
+
     {
-      "type": "timeseries",
-      "title": "CPU utilisation",
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "targets": [
-        {
-          "expr": "avg by (instance) (rate(node_cpu_seconds_total{mode!=\"idle\"}[5m]))",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "fieldConfig": { "defaults": { "unit": "percentunit" } },
-      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 }
+      "type": "stat",
+      "title": "DNS servers up",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "sum(up{job=\"bind\"})" }],
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 }
     },
+
     {
-      "type": "timeseries",
-      "title": "Memory consumption",
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "targets": [
-        {
-          "expr": "1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "fieldConfig": { "defaults": { "unit": "percentunit" } },
-      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 }
+      "type": "stat",
+      "title": "Web servers up",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "sum(up{job=\"nginx\"})" }],
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 }
     },
+
     {
-      "type": "timeseries",
-      "title": "Bind9 A queries per minute",
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "targets": [
-        {
-          "expr": "rate(bind_resolver_queries_total{type=\"A\"}[1m])",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 }
+      "type": "stat",
+      "title": "HAProxy up",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "haproxy_frontend_status == 1" }],
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 }
     },
+
     {
-      "type": "timeseries",
-      "title": "MySQL selects per minute",
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "targets": [
-        {
-          "expr": "rate(mysql_global_status_commands_total{command=\"select\"}[1m])",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 }
+      "type": "stat",
+      "title": "Keepalived MASTER",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "keepalived_vrrp_state == 1" }],
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 }
     },
+
     {
-      "type": "timeseries",
-      "title": "Nginx requests per minute",
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "targets": [
-        {
-          "expr": "rate(nginx_http_requests_total[1m])",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "gridPos": { "x": 0, "y": 16, "w": 24, "h": 8 }
+      "type": "stat",
+      "title": "Prometheus",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "up{job=\"prometheus\"}" }],
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 }
     },
+
     {
-      "type": "timeseries",
-      "title": "Loki log messages per minute",
-      "datasource": { "type": "loki", "uid": "Loki" },
-      "targets": [
-        {
-          "expr": "rate(loki_log_messages_total[1m])",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "gridPos": { "x": 0, "y": 24, "w": 12, "h": 8 }
+      "type": "stat",
+      "title": "Grafana",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [{ "expr": "up{job=\"grafana\"}" }],
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 }
     },
+
     {
       "type": "timeseries",
-      "title": "Promtail sent log entries per minute",
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "title": "CPU usage (%)",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
       "targets": [
-        {
-          "expr": "rate(promtail_sent_entries_total[1m])",
-          "legendFormat": "{{instance}}"
-        }
+        { "expr": "100 - avg by(instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100" }
       ],
-      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 8 }
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 6 }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Memory usage (%)",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [
+        { "expr": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100" }
+      ],
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 6 }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Nginx requests/sec",
+      "datasource": { "type": "prometheus", "uid": "DS_PROMETHEUS" },
+      "targets": [
+        { "expr": "rate(nginx_http_requests_total[1m])" }
+      ],
+      "gridPos": { "x": 0, "y": 10, "w": 24, "h": 6 }
     }
+
   ]
 }
 

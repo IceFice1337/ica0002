@@ -4,55 +4,74 @@
     name: nginx
     state: present
     update_cache: true
+  become: true
 
-- name: Remove all existing nginx sites
+- name: Deploy nginx main config
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+  notify: Reload nginx
+  become: true
+
+- name: Ensure sites-enabled exists
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled
     state: directory
     mode: "0755"
   notify: Reload nginx
+  become: true
 
 - name: Remove default site if exists
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled/default
     state: absent
   notify: Reload nginx
-  
+  become: true
+
 - name: Remove legacy nginx site configs
   ansible.builtin.file:
     path: "/etc/nginx/sites-enabled/{{ item }}"
     state: absent
   loop:
     - agama
-    - monitoring  
+    - monitoring
+  notify: Reload nginx
+  become: true
 
-- name: Deploy single nginx default config
+- name: Deploy nginx site config
   ansible.builtin.template:
     src: default.j2
     dest: /etc/nginx/sites-enabled/default
   notify: Reload nginx
+  become: true
 
-- name: Install nginx exporter
+- name: Install prometheus-nginx-exporter
   ansible.builtin.apt:
     name: prometheus-nginx-exporter
     state: present
+  become: true
 
 - name: Configure nginx exporter
-  ansible.builtin.lineinfile:
-    path: /etc/default/prometheus-nginx-exporter
-    regexp: '^ARGS='
-    line: 'ARGS="-nginx.scrape-uri http://127.0.0.1:8080/nginx_status"'
-  notify: Restart nginx exporter
+  ansible.builtin.template:
+    src: nginx_exporter.j2
+    dest: /etc/default/nginx-prometheus-exporter
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Nginx exporter
+  become: true
 
 - name: Ensure nginx running
   ansible.builtin.service:
     name: nginx
     state: started
     enabled: true
+  become: true
 
 - name: Ensure nginx exporter running
   ansible.builtin.service:
     name: prometheus-nginx-exporter
     state: started
     enabled: true
+  become: true
 

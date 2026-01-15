@@ -1,17 +1,42 @@
+# Forward zone
 {% if inventory_hostname in groups['dns_primary'] %}
 zone "{{ startup_domain }}" {
     type master;
-    file "/var/cache/bind/db.{{ startup_domain }}";
-    allow-transfer { key "transfer.key"; };
+    file "{{ dns_zone_path }}";
     allow-update { key "nsupdate.key"; };
+    allow-transfer { key "transfer.key"; };
 };
 {% endif %}
 
 {% if inventory_hostname in groups['dns_secondary'] %}
 zone "{{ startup_domain }}" {
     type slave;
-    masters { {{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }}; };
+    masters {
+        {{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }} key "transfer.key";
+    };
     file "/var/cache/bind/slaves/db.{{ startup_domain }}";
+};
+{% endif %}
+
+
+{% set reverse_zone = hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address.split('.')[2] + ".168.192.in-addr.arpa" %}
+
+{% if inventory_hostname in groups['dns_primary'] %}
+zone "{{ reverse_zone }}" {
+    type master;
+    file "/var/cache/bind/db.{{ reverse_zone }}";
+    allow-update { key "nsupdate.key"; };
+    allow-transfer { key "transfer.key"; };
+};
+{% endif %}
+
+{% if inventory_hostname in groups['dns_secondary'] %}
+zone "{{ reverse_zone }}" {
+    type slave;
+    masters {
+        {{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address }} key "transfer.key";
+    };
+    file "/var/cache/bind/slaves/db.{{ reverse_zone }}";
 };
 {% endif %}
 

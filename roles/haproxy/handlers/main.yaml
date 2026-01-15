@@ -7,3 +7,8 @@
   ansible.builtin.service:
     name: prometheus-haproxy-exporter
     state: restarted
+    
+- name: Reload systemd
+  ansible.builtin.command: systemctl daemon-reload
+  become: true
+   

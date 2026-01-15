@@ -1,10 +1,5 @@
-# roles/bind/handlers/main.yaml
----
 - name: Restart bind
-  ansible.builtin.service:
+  service:
     name: bind9
     state: restarted
-  become: true
-
-  
 

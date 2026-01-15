@@ -6,6 +6,7 @@ vrrp_script chk_haproxy {
   script "/home/keepalived_script/check_haproxy.sh"
   interval 1
   weight 20
+  user keepalived_script
 }
 
 vrrp_instance VI_AGAMA {
@@ -26,9 +27,9 @@ vrrp_instance VI_AGAMA {
   }
 
   unicast_peer {
-    {% for host in groups['web_servers'] if host != inventory_hostname %}
+  {% for host in groups['web_servers'] if host != inventory_hostname %}
     {{ hostvars[host].ansible_default_ipv4.address }}
-    {% endfor %}
+  {% endfor %}
   }
 
   track_script {

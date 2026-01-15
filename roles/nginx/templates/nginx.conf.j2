@@ -1,0 +1,19 @@
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+
+    log_format main '$remote_addr - - [$time_local] '
+                    '"$request" $status $body_bytes_sent '
+                    '$request_time';
+
+    access_log /var/log/nginx/access.log main;
+
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+}

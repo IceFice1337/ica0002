@@ -4,18 +4,18 @@ global
 defaults
     mode http
     option httplog
+    option dontlognull
     timeout connect 5s
     timeout client  30s
     timeout server  30s
 
-frontend agama_front
+frontend my_ha_frontend
     bind :88
-    default_backend agama_back
-    log-format "%ST %Tr"
+    default_backend my_ha_backend
 
-backend agama_back
+backend my_ha_backend
 {% set base = agama_container_base_port | int %}
-{% for host in groups['web_servers'] %}
+{% for host in groups['app_servers'] %}
   {% for i in range(1, agama_container_count + 1 | int) %}
     server {{ host }}-{{ i }} {{ host }}:{{ base + i - 1 }} check
   {% endfor %}
@@ -23,5 +23,7 @@ backend agama_back
 
 listen stats
     bind 127.0.0.1:9188
+    mode http
     stats enable
     stats uri /haproxy?stats
+

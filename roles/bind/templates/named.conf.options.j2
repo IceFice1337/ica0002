@@ -1,10 +1,15 @@
 acl "connection" {
-  {{ local_network }};
-  {{ localhost }};
+  192.168.42.0/23;
+  127.0.0.0/8;
+  172.17.0.0/16;   # docker network
 };
 
 options {
   directory "/var/cache/bind";
+
+  # Listen on all interfaces (important for docker)
+  listen-on { any; };
+  listen-on-v6 { any; };
 
   forwarders {
 {% for ip in dns_forwarders %}
@@ -13,15 +18,19 @@ options {
   };
 
   allow-query { connection; };
+  allow-recursion { connection; };
   recursion yes;
-  dnssec-validation auto;
+
+  dnssec-validation no;
 };
 
+# TSIG keys for zone transfer
 key "transfer.key" {
     algorithm hmac-sha256;
     secret "{{ dns_transfer_key }}";
 };
 
+# TSIG key for nsupdate
 key "nsupdate.key" {
     algorithm hmac-sha256;
     secret "{{ dns_nsupdate_key }}";

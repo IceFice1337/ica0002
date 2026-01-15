@@ -3,32 +3,23 @@ server:
   grpc_listen_port: 0
 
 positions:
-  filename: /var/lib/promtail/positions.yaml
+  filename: /tmp/positions.yaml
 
 clients:
-  - url: http://{{ groups['loki'][0] }}:3100/loki/api/v1/push
+  - url: http://{{ hostvars[groups['prometheus'][0]].ansible_default_ipv4.address }}:3100/loki/api/v1/push
 
 scrape_configs:
-  - job_name: agama
-    static_configs:
-      - targets:
-          - localhost
-        labels:
-          host: {{ inventory_hostname }}
-          filename: /var/log/nginx/agama.log
-
   - job_name: nginx
     static_configs:
-      - targets:
-          - localhost
+      - targets: [localhost]
         labels:
-          host: {{ inventory_hostname }}
+          job: nginx
           __path__: /var/log/nginx/*.log
 
   - job_name: agama
     static_configs:
-      - targets:
-          - localhost
+      - targets: [localhost]
         labels:
-          host: {{ inventory_hostname }}
-          __path__: /var/log/uwsgi/app/agama.log
+          job: agama
+          __path__: /var/log/nginx/agama.log
+

@@ -23,9 +23,15 @@
     home: /home/backup
     create_home: yes
     shell: /bin/bash
-    generate_ssh_key: yes
-    ssh_key_bits: 2048
-    ssh_key_file: .ssh/id_rsa
+  become: true
+
+- name: Ensure backup .ssh directory exists
+  ansible.builtin.file:
+    path: /home/backup/.ssh
+    state: directory
+    owner: backup
+    group: backup
+    mode: "0700"
   become: true
 
 - name: Install known_hosts for backup user
@@ -38,23 +44,34 @@
   become: true
 
 - name: Create restore directory
-  file:
+  ansible.builtin.file:
     path: /home/backup/restore
     state: directory
     owner: backup
     group: backup
     mode: "0750"
+  become: true
 
 - name: Install duplicity
-  apt:
+  ansible.builtin.apt:
     name: duplicity
     state: present
     update_cache: true
-    
+  become: true
+
 - name: Ensure hostname resolvable locally
   ansible.builtin.lineinfile:
     path: /etc/hosts
     line: "127.0.1.1 {{ inventory_hostname }}"
     state: present
+  become: true
+
+- name: Create node_exporter textfile collector directory
+  ansible.builtin.file:
+    path: /var/lib/node_exporter/textfile_collector
+    state: directory
+    owner: prometheus
+    group: prometheus
+    mode: '0755'
   become: true
 

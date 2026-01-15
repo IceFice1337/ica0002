@@ -4,6 +4,7 @@
     name:
       - mysql-server
       - python3-pymysql
+      - mysql-client
     state: present
     update_cache: yes
     cache_valid_time: 3600
@@ -16,7 +17,14 @@
     enabled: true
   become: true
 
-- name: Comment out bind-address in default mysqld.cnf
+- name: Set MySQL server-id
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^server-id'
+    line: "server-id = {{ (inventory_hostname | regex_search('\\d+$')) | int }}"
+  notify: Restart MySQL
+
+- name: Comment out bind-address
   ansible.builtin.lineinfile:
     path: /etc/mysql/mysql.conf.d/mysqld.cnf
     regexp: '^bind-address'
@@ -41,9 +49,16 @@
   no_log: true
   become: true
 
+- name: Install prometheus-mysqld-exporter
+  ansible.builtin.apt:
+    name: prometheus-mysqld-exporter
+    state: present
+    policy_rc_d: 101
+  become: true
+
 - name: MySQL exporter user
   community.mysql.mysql_user:
-    name: mysqld_exporter
+    name: "{{ mysql_exporter_user }}"
     host: localhost
     password: "{{ mysql_exporter_password }}"
     priv: "*.*:PROCESS,REPLICATION CLIENT,SELECT"
@@ -51,36 +66,28 @@
     login_unix_socket: /var/run/mysqld/mysqld.sock
   no_log: true
   become: true
-  
-- name: MySQL replication user
-  community.mysql.mysql_user:
-    name: replicator
-    host: "%"
-    password: "ReplicatorPass123"
-    priv: "*.*:REPLICATION SLAVE"
-    state: present
-    login_unix_socket: /var/run/mysqld/mysqld.sock
-  no_log: true
-  become: true 
 
-- name: Install MySQL exporter
-  ansible.builtin.apt:
-    name: prometheus-mysqld-exporter
-    state: present
-    policy_rc_d: 101
-
-- name: Configure MySQL exporter credentials
+- name: Deploy MySQL exporter credentials
   ansible.builtin.template:
     src: mysqld_exporter.my.cnf.j2
     dest: /var/lib/prometheus/.my.cnf
     owner: prometheus
     group: prometheus
     mode: '0400'
-  no_log: true
   notify: Restart MySQL exporter
+  no_log: true
   become: true
+  
+- name: Deploy MySQL backup credentials
+  ansible.builtin.template:
+    src: backup.my.cnf.j2
+    dest: /home/backup/.my.cnf
+    owner: backup
+    group: backup
+    mode: '0400'
+  no_log: true
 
-- name: Ensure MySQL exporter uses correct config file
+- name: Configure MySQL exporter service
   ansible.builtin.template:
     src: mysqld_exporter.j2
     dest: /etc/default/prometheus-mysqld-exporter
@@ -88,6 +95,7 @@
     group: root
     mode: '0644'
   notify: Restart MySQL exporter
+  become: true
 
 - name: Ensure MySQL exporter running
   ansible.builtin.service:
@@ -96,42 +104,11 @@
     enabled: true
   become: true
 
-- name: Create MySQL backup directory
-  ansible.builtin.file:
-    path: /home/backup/mysql
-    state: directory
-    owner: backup
-    group: backup
-    mode: "0750"
-  become: true
-
-- name: MySQL backup user
-  community.mysql.mysql_user:
-    name: backup
-    host: localhost
-    password: "{{ mysql_backup_password }}"
-    priv: "{{ mysql_database }}.*:SELECT,LOCK TABLES"
-    state: present
-    login_unix_socket: /var/run/mysqld/mysqld.sock
-  no_log: true
-  become: true
-
-- name: Backup user .my.cnf
-  ansible.builtin.template:
-    src: backup.my.cnf.j2
-    dest: /home/backup/.my.cnf
-    owner: backup
-    group: backup
-    mode: "0400"
-  no_log: true
-  become: true
-
-- name: Install MySQL backup cron
-  ansible.builtin.template:
+- name: MySQL backup cron
+  template:
     src: backup-cron.j2
     dest: /etc/cron.d/mysql-backup
     owner: root
     group: root
-    mode: "0644"
-  become: true
+    mode: '0644'
 

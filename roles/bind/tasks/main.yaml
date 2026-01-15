@@ -1,14 +1,33 @@
 - name: Install Bind9
   ansible.builtin.apt:
-    name: bind9
+    name:
+      - bind9
+      - bind9-utils
+      - prometheus-bind-exporter
     state: present
+    update_cache: yes
   become: true
+  tags: [bind]
+
+- name: Ensure bind cache directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: bind
+    group: bind
+    mode: '0755'
+  become: true
+  loop:
+    - /var/cache/bind
+    - /var/cache/bind/slaves
   tags: [bind]
 
 - name: Configure named.conf.options
   ansible.builtin.template:
     src: named.conf.options.j2
     dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
     mode: '0644'
   become: true
   notify: Restart bind
@@ -18,31 +37,33 @@
   ansible.builtin.template:
     src: named.conf.local.j2
     dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
     mode: '0644'
   become: true
   notify: Restart bind
   tags: [bind]
 
-- name: Check if zone file exists
-  ansible.builtin.stat:
-    path: "/var/cache/bind/db.{{ startup_domain }}"
-  register: zonefile
-  
-- name: Remove old dynamic zone journal if exists
-  ansible.builtin.file:
-    path: "{{ dns_zone_path }}.jnl"
-    state: absent
-  become: true
-  
-- name: Deploy initial DNS zone file
+# forward zone (только на primary)
+- name: Deploy forward zone on primary
   ansible.builtin.template:
     src: db.zone.j2
     dest: "/var/cache/bind/db.{{ startup_domain }}"
-    owner: root
+    owner: bind
     group: bind
     mode: '0644'
-  when: not zonefile.stat.exists
-  become: true
+  when: inventory_hostname in groups['dns_primary']
+  notify: Restart bind
+  tags: [bind]
+
+- name: Deploy reverse zone on primary
+  ansible.builtin.template:
+    src: db.reverse.j2
+    dest: "/var/cache/bind/db.{{ hostvars[groups['dns_primary'][0]].ansible_default_ipv4.address.split('.')[2] }}.168.192.in-addr.arpa"
+    owner: bind
+    group: bind
+    mode: '0644'
+  when: inventory_hostname in groups['dns_primary']
   notify: Restart bind
   tags: [bind]
 
@@ -59,16 +80,4 @@
     enabled: true
   become: true
   tags: [bind]
-
-- name: Install Bind exporter
-  ansible.builtin.apt:
-    name: prometheus-bind-exporter
-    state: present
-  become: true
-  tags: [bind]
-  
-- name: Install bind utils
-  ansible.builtin.apt:
-    name: bind9-utils
-    state: present
 
